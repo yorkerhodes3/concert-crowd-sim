@@ -2,7 +2,7 @@
 
 | Status | Input | Current milestone | Last groomed |
 | --- | --- | --- | --- |
-| Active under approved plan | [Approved v0.1.0 specification](./SPECIFICATION.md) and [plan](./PLAN.md) | M0: host and Pages setup | 2026-12-12 |
+| Active under approved plan | [Approved v0.1.0 specification](./SPECIFICATION.md) and [plan](./PLAN.md) | M1: first readable exchange; M0 published | 2026-12-12 |
 
 ## How to read this file
 
@@ -12,7 +12,6 @@ Hours are base estimates for one sitting; the [plan](./PLAN.md#10-rough-effort-a
 
 | ID | Milestone / task | Ref | Hours | Status | Acceptance |
 | --- | --- | --- | ---: | --- | --- |
-| T-002 | M0: Publish the sample to the authorized static URL | Infrastructure | 1 | in progress | **Given** T-001 and owner authorization, **when** the site is published, **then** a fresh browser opens the working exhibit at the recorded URL without serving research inputs. |
 | T-005 | M1: Rehearse the reveal with viewer controls and no sound | FR-04, FR-09 | 3 | in progress | **Given** that exchange at both specified viewport sizes, **when** a viewer pauses, hides or resumes it, **then** the host still advances and no missed cheer replays. With reduced motion the scene starts still. Record what a first observer read as the invitation and reply; the human observation is still outstanding. |
 
 ## Next - complete the approved v1
@@ -48,6 +47,7 @@ The [concept](./concept-idea.md#reviewer-sign-off), [specification](./SPECIFICAT
 | ID | Delivered | Ref | Evidence (2026-12-12) |
 | --- | --- | --- | --- |
 | T-001 | M0: Local sample exhibit and click-through crowd | FR-09 | [Browser check](./tools/check-browser.mjs): center of the Next control is inside the transparent band and reachable; top 70% clear at both specified sizes. |
+| T-002 | M0: Checked static Pages publication | Infrastructure | [Deployment run](https://github.com/yorkerhodes3/concert-crowd-sim/actions/runs/49034848815) succeeded. The [live rehearsal](https://yorkerhodes3.github.io/concert-crowd-sim/) passed the browser checks at both sizes; the [method](https://yorkerhodes3.github.io/concert-crowd-sim/method.html) and module returned 200, the research notebook path 404. |
 | T-003 | M1: Invite, Reveal, Cancel and ordinary Next | FR-04, FR-05 | [Cue checks](./test/cues.test.mjs): held/cancelled calls do not reply; only the first matching release is consumed. |
 | T-004 | M1: Seeded, staggered left-section reply | FR-04, FR-07 | [Cue checks](./test/cues.test.mjs): leaders precede followers, unaddressed spectators and watchers stay quiet, and the reply settles. |
 
