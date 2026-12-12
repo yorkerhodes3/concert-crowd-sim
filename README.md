@@ -8,6 +8,8 @@ A code-drawn concert audience for the foreground of a showcase. Invite a section
 
 The static Pages demo and reusable browser module ship three original, silent presets: **Your turn** (a left-section reply, 111 BPM), **Catch the beat** (a room-wide rhythmic lift, 120 BPM) and **The entrance** (a quieter center-section reveal, 109 BPM). The transparent overlay has no runtime dependencies, downloads no video or music, and leaves host controls clickable. It starts still when the viewer prefers reduced motion.
 
+Two **crowd-to-crowd cues** work with any preset and do not advance the exhibit. **Start wave** sends a crest of standing spectators and raised arms from left to right, then back. Change **Wave pace** while it travels; **Settle crowd** stops it. **Start chant** lets the selected lead side turn toward the other and chant “Hey! Hey!” in gesture and caption. After four beats the other side answers “Ho! Ho!” for four beats, then both settle. It is playful and silent.
+
 This is the first rehearsal, **not the full v1**. Sampling a permitted edit once, reviewing and saving a multi-interval beat map, and following a real song transport are specified but not yet implemented. Live audio sensing is outside the design. The 500-figure performance target and five-viewer readability review are acceptance targets, not published results.
 
 ## Run locally
@@ -22,7 +24,7 @@ Open **http://127.0.0.1:4173/concert-crowd-sim/**. The demo needs no package ins
 
 ## Embed in your showcase
 
-Copy [docs/crowd/](./docs/crowd/) and the [MIT notice](./LICENSE) into the published directory of your showcase. Keep the three modules together. This example works at a GitHub Pages repository path as well as a custom domain; the module URL is relative to the page. Put it after your stage markup:
+Copy [docs/crowd/](./docs/crowd/) and the [MIT notice](./LICENSE) into the published directory of your showcase. Keep the modules together. This example works at a GitHub Pages repository path as well as a custom domain; the module URL is relative to the page. Put it after your stage markup:
 
 ```html
 <section id="stage" style="position:relative; height:18rem">
@@ -31,6 +33,9 @@ Copy [docs/crowd/](./docs/crowd/) and the [MIT notice](./LICENSE) into the publi
 <p>Simulated audience</p>
 <button id="invite">Invite left</button>
 <button id="reveal">Reveal exhibit</button>
+<button id="wave">Start wave</button>
+<button id="chant">Right-side chant</button>
+<button id="settle">Settle crowd</button>
 <button id="motion">Pause crowd</button>
 <button id="visibility">Hide crowd</button>
 <script type="module">
@@ -43,6 +48,9 @@ Copy [docs/crowd/](./docs/crowd/) and the [MIT notice](./LICENSE) into the publi
     el('exhibit').textContent = 'New exhibit';
     crowd.cue('release');
   };
+  el('wave').onclick = () => crowd.cue('wave', { beatsPerCrossing: 4 });
+  el('chant').onclick = () => crowd.cue('chant', { from: 'right' });
+  el('settle').onclick = () => crowd.cue('settle');
   function labels() {
     el('motion').textContent = crowd.paused ? 'Resume crowd' : 'Pause crowd';
     el('visibility').textContent = crowd.visible ? 'Hide crowd' : 'Show crowd';
@@ -55,6 +63,8 @@ Copy [docs/crowd/](./docs/crowd/) and the [MIT notice](./LICENSE) into the publi
 ```
 
 `cue('settle')` cancels a call or ends the response. `cue('release')` returns `false` if no call is open. `setPreset('catch-the-beat')` or `setPreset('the-entrance')` starts a new rehearsal with the same cast. `dispose()` removes the overlay and its listeners when the host removes the scene. The host owns the disclosure and viewer controls; ordinary navigation need not send any crowd event.
+
+Wave and chant need no prior call. Both start on the next beat boundary of the preset clock. Wave pace accepts **2–16 beats per crossing** (default 4); `crowd.wavePace` is `null` when no wave is queued or running. Send `crowd.cue('wave', { beatsPerCrossing: 8 })` mid-wave to slow the same crest without resetting it. The chant accepts `left` (default) or `right`; the center never leads. Starting either cue replaces the current exchange, and `cue('call')`, `cue('settle')` or a preset change clears it. Viewer pause/hide affects only the drawing, not the clock.
 
 ## Method, evidence and status
 

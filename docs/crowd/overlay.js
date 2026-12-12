@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { getPreset } from './presets.js';
 import { applyCue, makeAudience, pose, resting } from './model.js';
+import { groupAt } from './group-cues.js';
 
 const coats = ['#232031', '#313044', '#352630', '#192532'];
 const heads = ['#ab795f', '#785044', '#b98965', '#624039'];
@@ -13,6 +14,16 @@ function ellipse(ctx, x, y, rx, ry, color) {
   ctx.fill();
 }
 
+function arm(ctx, side, elbowX, elbowY, handX, handY, shirt, skin) {
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 0.13; ctx.strokeStyle = shirt;
+  ctx.beginPath(); ctx.moveTo(side * 0.20, -0.45); ctx.lineTo(elbowX, elbowY); ctx.stroke();
+  ctx.lineWidth = 0.095; ctx.strokeStyle = skin;
+  ctx.beginPath(); ctx.moveTo(elbowX, elbowY); ctx.lineTo(handX, handY); ctx.stroke();
+  ellipse(ctx, handX, handY, 0.083, 0.105, skin);
+}
+
 function figure(ctx, person, p, w, h) {
   const depth = person.row / 3;
   const unit = Math.min(h * (0.34 + 0.20 * depth), w * (0.021 + 0.024 * depth)) * person.build;
@@ -23,16 +34,11 @@ function figure(ctx, person, p, w, h) {
   ctx.rotate(p.lean);
   const shirt = coats[person.shade], skin = heads[person.shade], side = person.hand;
   if (p.lift > 0) {
-    const elbow = [side * (0.39 + 0.12 * p.lift), -0.20 - 0.34 * p.lift];
-    const end = p.quiet ? [side * (0.38 - 0.21 * p.lift), -0.15 - 0.43 * p.lift] :
-      [side * (0.35 + 0.23 * p.lift), -0.15 - 1.28 * p.lift];
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 0.13; ctx.strokeStyle = shirt;
-    ctx.beginPath(); ctx.moveTo(side * 0.20, -0.45); ctx.lineTo(...elbow); ctx.stroke();
-    ctx.lineWidth = 0.095; ctx.strokeStyle = skin;
-    ctx.beginPath(); ctx.moveTo(...elbow); ctx.lineTo(...end); ctx.stroke();
-    ellipse(ctx, ...end, 0.083, 0.105, skin);
+    const elbowX = 0.39 + 0.12 * p.lift, elbowY = -0.20 - 0.34 * p.lift;
+    const handX = p.quiet ? 0.38 - 0.21 * p.lift : 0.35 + 0.23 * p.lift;
+    const handY = -0.15 - (p.quiet ? 0.43 : 1.28) * p.lift;
+    arm(ctx, side, side * elbowX, elbowY, side * handX, handY, shirt, skin);
+    if (p.gesture === 'wave') arm(ctx, -side, -side * elbowX, elbowY, -side * handX, handY, shirt, skin);
   }
   ctx.fillStyle = shirt;
   ctx.beginPath();
@@ -44,10 +50,34 @@ function figure(ctx, person, p, w, h) {
   const y = -0.70 + (p.listening ? -0.06 : 0);
   ctx.fillStyle = skin; ctx.fillRect(-0.08, y + 0.10, 0.16, 0.16);
   ellipse(ctx, 0, y, 0.19, 0.23, skin);
-  ellipse(ctx, -0.014, y - 0.04, 0.195, person.look === 0 ? 0.25 : 0.195, hair[person.look]);
-  if (person.look === 2) ellipse(ctx, -0.13, y - 0.18, 0.11, 0.10, hair[2]);
-  if (person.look === 0) ellipse(ctx, 0.12, y + 0.10, 0.12, 0.26, hair[0]);
+  const facing = p.facing;
+  ellipse(ctx, facing ? -0.07 * facing : -0.014, y - 0.04, facing ? 0.145 : 0.195,
+    person.look === 0 ? 0.25 : 0.195, hair[person.look]);
+  if (person.look === 2) ellipse(ctx, -0.13 * (facing || 1), y - 0.18, 0.11, 0.10, hair[2]);
+  if (person.look === 0) ellipse(ctx, facing ? -0.12 * facing : 0.12, y + 0.10, 0.12, 0.26, hair[0]);
+  if (facing) {
+    ellipse(ctx, 0.18 * facing, y, 0.055, 0.041, skin);
+    ellipse(ctx, 0.135 * facing, y - 0.071, 0.017, 0.018, '#291e27');
+    if (p.gesture === 'chant') {
+      ellipse(ctx, 0.15 * facing, y + 0.078, 0.035, 0.009 + 0.045 * p.mouth, '#4c2530');
+      arm(ctx, facing, 0.49 * facing, -0.43, (0.29 + 0.04 * p.mouth) * facing, y + 0.07, shirt, skin);
+    }
+  }
   ctx.restore();
+}
+
+function chantCaption(ctx, group, w, h) {
+  const x = w * (group.sender === 'left' ? 1 / 6 : 5 / 6), font = Math.min(14, h * 0.2, w * 0.055);
+  ctx.font = `bold ${font}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const width = ctx.measureText(group.words).width + font;
+  ctx.fillStyle = '#292432';
+  ctx.beginPath();
+  ctx.roundRect(x - width / 2, 1, width, font * 1.55, font * 0.45);
+  ctx.fill();
+  ctx.fillStyle = '#ffdbab';
+  ctx.fillText(group.words, x, 1 + font * 0.76);
 }
 
 /** Mount on a positioned host. No media, document-wide styles or event bindings are installed. */
@@ -73,7 +103,9 @@ export function mountCrowd(host, { preset = 'your-turn', seed = 41 } = {}) {
     const dpr = Math.min(devicePixelRatio, 2), px = Math.round(w * dpr), py = Math.round(h * dpr);
     if (canvas.width !== px || canvas.height !== py) { canvas.width = px; canvas.height = py; }
     ctx.setTransform(px / w, 0, 0, py / h, 0, 0); ctx.clearRect(0, 0, w, h);
-    for (const person of people) figure(ctx, person, pose(person, last.recipe, last.state, last.beat), w, h);
+    const group = groupAt(last.state.group, last.beat);
+    for (const person of people) figure(ctx, person, pose(person, last.recipe, last.state, last.beat, group), w, h);
+    if (group?.kind === 'chant') chantCaption(ctx, group, w, h);
   }
   function refresh() {
     cancelAnimationFrame(frame);
@@ -95,8 +127,9 @@ export function mountCrowd(host, { preset = 'your-turn', seed = 41 } = {}) {
   return {
     get paused() { return paused; },
     get visible() { return visible; },
-    cue(action) {
-      const next = applyCue(state, action, beatAt(performance.now())), changed = next !== state;
+    get wavePace() { return state.group?.kind === 'wave' ? state.group.beatsPerCrossing : null; },
+    cue(action, options) {
+      const next = applyCue(state, action, beatAt(performance.now()), options), changed = next !== state;
       state = next;
       if (!paused && changed) refresh();
       return changed;

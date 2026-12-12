@@ -65,6 +65,10 @@ try {
     assert.match(await page.locator('#outcome').innerText(), /Reply: left/);
     await page.locator('#reveal').click();
     assert.match(await page.locator('#outcome').innerText(), /No open call/);
+    await page.getByRole('button', { name: 'Start wave' }).click();
+    await page.getByLabel('Chant lead').selectOption('right');
+    await page.getByRole('button', { name: 'Start chant' }).click();
+    assert.match(await page.locator('#outcome').innerText(), /right calls toward left/);
     assert.equal(await canvas.evaluate(c => c.toDataURL()), frozen);
     await page.locator('#pause').click();
     assert.equal(await page.locator('#pause').innerText(), 'Pause crowd');
@@ -84,6 +88,8 @@ try {
     await context.close();
   }
 
+  await checkGroupCues(browser, base);
+
   // Use the documented example verbatim under a different Pages project name.
   consumerDir = await mkdtemp(join(tmpdir(), 'concert-pages-check-'));
   const nested = join(consumerDir, 'exhibit');
@@ -101,6 +107,7 @@ try {
   await host.goto(consumer.url + 'exhibit/');
   await host.locator('#stage canvas').waitFor();
   await host.locator('#invite').click(); await host.locator('#reveal').click();
+  await host.locator('#wave').click(); await host.locator('#chant').click(); await host.locator('#settle').click();
   assert.equal(await host.locator('#exhibit').innerText(), 'New exhibit');
   await host.locator('#visibility').click(); assert.equal(await host.locator('canvas').isVisible(), false);
   assert.deepEqual(errors, []);
@@ -109,4 +116,57 @@ try {
   await browser.close();
   for (const server of servers) await new Promise(resolve => server.close(resolve));
   if (consumerDir) await rm(consumerDir, { recursive: true });
+}
+
+async function checkGroupCues(browser, base) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T10:00:01Z'));
+  await page.goto(base);
+  await page.locator('#preset').selectOption('catch-the-beat'); // 120 BPM: two beats per second.
+  const canvas = page.locator('#stage canvas');
+  const skyline = () => canvas.evaluate(c => {
+    const w = c.width, h = c.height, pixels = c.getContext('2d').getImageData(0, 0, w, h).data;
+    const scores = [0, 0, 0];
+    for (let x = 0; x < w; x += 3) {
+      for (let y = 0; y < h; y++) {
+        if (pixels[(y * w + x) * 4 + 3] < 128) continue;
+        scores[Math.floor(3 * x / w)] += (1 - y / h) ** 3;
+        break;
+      }
+    }
+    return scores;
+  });
+  const idle = await skyline();
+  async function expectRise(ms, side) {
+    await page.clock.fastForward(ms);
+    const rise = (await skyline()).map((score, i) => score - idle[i]);
+    assert.ok(rise[side] > 1 && rise[side] === Math.max(...rise), `Expected section ${side} to rise: ${rise}`);
+  }
+  await page.locator('#wave-pace').selectOption('2');
+  await page.locator('#wave').click();
+  await expectRise(32, 0);
+  await expectRise(468, 1);
+  await expectRise(500, 2);
+  await page.locator('#wave-pace').selectOption('4');
+  await expectRise(1000, 1);
+  await expectRise(1000, 0);
+  await expectRise(2000, 2);
+
+  await page.locator('#chant-lead').selectOption('right');
+  await page.locator('#chant').click();
+  await expectRise(625, 2);
+  await expectRise(2000, 0);
+  await page.clock.fastForward(2000);
+  const settled = await skyline();
+  assert.ok(settled.every((score, i) => Math.abs(score - idle[i]) < 4), 'The chant should settle without a stop cue');
+  await page.locator('#wave').click();
+  await page.locator('#preset').selectOption('your-turn');
+  const reset = await canvas.evaluate(c => c.toDataURL());
+  await page.locator('#wave-pace').selectOption('8');
+  await page.clock.fastForward(1000);
+  assert.equal(await canvas.evaluate(c => c.toDataURL()), reset, 'Changing an inactive wave pace must not restart it after a preset switch');
+  assert.equal(await page.locator('#exhibit-title').innerText(), 'First light');
+  await page.close();
+  console.log('Rendered wave crossed, reflected twice and changed pace; the right-led chant handed off and settled without advancing the exhibit.');
 }

@@ -90,6 +90,11 @@ select { display: block; width: 100%; padding: .55rem; min-height: 42px; }
 .primary { background: #343044; color: white; border-color: #343044; }
 .primary:hover:enabled { color: white; background: #4d435c; }
 .cues p { color: var(--muted); font-size: .85rem; margin: .5rem 0 0; }
+.group-desk { margin-top: .75rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: .65rem; background: #fcfaf5; }
+.group-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem 1.5rem; }
+.group-tools label { font: 600 .85rem/1.5 system-ui, sans-serif; text-transform: none; letter-spacing: normal; margin-bottom: .25rem; }
+.group-tools select { width: auto; max-width: 100%; flex: 1 1 10rem; }
+.group-desk p { margin: .65rem 0 0; font-size: .85rem; color: var(--muted); }
 .readout { font-size: .85rem; margin: .65rem 0 0; padding-left: .2rem; }
 .readout > span { color: var(--accent); margin-right: .6rem; }
 .note { border-left: 2px solid #c98059; color: var(--muted); padding: 0 .9rem; margin: 1.45rem 0; font-size: .9rem; }

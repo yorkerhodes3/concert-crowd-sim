@@ -42,6 +42,18 @@ function connect(crowd) {
     outcome(crowd.cue('release') ? `Reply: ${current().section}, on the next beat.` : 'Exhibit revealed. No open call to answer.');
   });
   byId('cancel').addEventListener('click', () => { crowd.cue('settle'); outcome('Settled. No reply is pending.'); });
+  const pace = byId('wave-pace');
+  function sendWave() {
+    crowd.cue('wave', { beatsPerCrossing: Number(pace.value) });
+    outcome(`Wave: ${pace.value} beats from edge to edge, returning at each end.`);
+  }
+  byId('wave').addEventListener('click', sendWave);
+  pace.addEventListener('change', () => { if (crowd.wavePace !== null) sendWave(); });
+  byId('chant').addEventListener('click', () => {
+    const from = byId('chant-lead').value, to = from === 'left' ? 'right' : 'left';
+    crowd.cue('chant', { from });
+    outcome(`Chant: ${from} calls toward ${to}; ${to} answers after four beats.`);
+  });
   byId('pause').addEventListener('click', () => { crowd.setPaused(!crowd.paused); viewerControls(); });
   byId('hide').addEventListener('click', () => { crowd.setVisible(!crowd.visible); viewerControls(); });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', viewerControls);

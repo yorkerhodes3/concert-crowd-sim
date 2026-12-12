@@ -45,10 +45,29 @@
             <span class="meter" id="tempo">111 BPM &middot; silent clock</span>
           </div>
           <div class="cues"><span class="control-label">02 / Host cues</span>
-            <div class="buttons"><button id="invite" type="button">Invite left</button><button class="primary" id="reveal" type="button">Reveal exhibit</button><button id="cancel" type="button">Cancel call</button></div>
+            <div class="buttons"><button id="invite" type="button">Invite left</button><button class="primary" id="reveal" type="button">Reveal exhibit</button><button id="cancel" type="button">Settle crowd</button></div>
             <p id="guidance">Invite the left side. Hold as long as you like, then reveal to let them answer.</p>
           </div>
         </div>
+        <section class="group-desk" aria-labelledby="group-title">
+          <h3 class="control-label" id="group-title">03 / Crowd-to-crowd cues</h3>
+          <div class="group-tools">
+            <div><label for="wave-pace">Wave pace</label>
+              <div class="buttons"><select id="wave-pace">
+                <option value="2">Fast · 2 beats per crossing</option>
+                <option value="4" selected>Steady · 4 beats per crossing</option>
+                <option value="8">Slow · 8 beats per crossing</option>
+                <option value="16">Drifting · 16 beats per crossing</option>
+              </select><button id="wave" type="button">Start wave</button></div>
+            </div>
+            <div><label for="chant-lead">Chant lead</label>
+              <div class="buttons"><select id="chant-lead">
+                <option value="left">Left calls right</option><option value="right">Right calls left</option>
+              </select><button id="chant" type="button">Start chant</button></div>
+            </div>
+          </div>
+          <p>Ride the wave out and back, or trade a four-beat chant across the room. These cues leave the exhibit alone; <strong>Settle crowd</strong> ends either one.</p>
+        </section>
       </fieldset>
       <p class="readout"><span>Last cue</span> <output id="outcome" role="status">Ready. No call is open.</output></p>
       <noscript><p>The crowd rehearsal needs JavaScript. The <a href="./method.html">method and embedding guide</a> works without it.</p></noscript>

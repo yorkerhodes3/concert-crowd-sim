@@ -50,6 +50,8 @@ The [concept](./concept-idea.md#reviewer-sign-off), [specification](./SPECIFICAT
 | T-002 | M0: Checked static Pages publication | Infrastructure | [Deployment run](https://github.com/yorkerhodes3/concert-crowd-sim/actions/runs/49034848815) succeeded. The [live rehearsal](https://yorkerhodes3.github.io/concert-crowd-sim/) passed the browser checks at both sizes; the [method](https://yorkerhodes3.github.io/concert-crowd-sim/method.html) and module returned 200, the research notebook path 404. |
 | T-003 | M1: Invite, Reveal, Cancel and ordinary Next | FR-04, FR-05 | [Cue checks](./test/cues.test.mjs): held/cancelled calls do not reply; only the first matching release is consumed. |
 | T-004 | M1: Seeded, staggered left-section reply | FR-04, FR-07 | [Cue checks](./test/cues.test.mjs): leaders precede followers, unaddressed spectators and watchers stay quiet, and the reply settles. |
+| T-019 | M3: Owner-requested traveling wave | FR-07, FR-08 | [Cue checks](./test/cues.test.mjs): the crest reflects at both ends, can change pace mid-return without jumping, and leaves watchers out. |
+| T-020 | M3: Owner-requested side-to-side chant | FR-07, FR-08 | [Cue checks](./test/cues.test.mjs): either side can lead; only one chants at a time, the other answers after four beats, and the center doesn't join. |
 
 ## Bugs
 

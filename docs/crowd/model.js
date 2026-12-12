@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { chantCue, groupAt, groupPose, waveCue } from './group-cues.js';
+
 export function makeAudience(seed) {
   if (!Number.isSafeInteger(seed)) throw new TypeError('Crowd seed must be an integer');
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
@@ -21,23 +23,29 @@ export function makeAudience(seed) {
   return people;
 }
 
-export const resting = Object.freeze({ listening: false, releaseBeat: null, engaged: false });
+export const resting = Object.freeze({ listening: false, releaseBeat: null, engaged: false, group: null });
 
-export function applyCue(state, action, beat) {
+export function applyCue(state, action, beat, options = {}) {
   if (!Number.isFinite(beat)) throw new TypeError('Beat position must be finite');
   switch (action) {
     case 'call':
-      return state.listening ? state : { listening: true, releaseBeat: null, engaged: true };
+      return state.listening ? state : { ...resting, listening: true, engaged: true };
     case 'release':
-      return state.listening ? { listening: false, releaseBeat: Math.ceil(beat), engaged: true } : state;
+      return state.listening ? { ...resting, releaseBeat: Math.ceil(beat), engaged: true } : state;
+    case 'wave': {
+      const group = waveCue(state.group, beat, options.beatsPerCrossing);
+      return group === state.group ? state : { ...resting, engaged: true, group };
+    }
+    case 'chant':
+      return { ...resting, engaged: true, group: chantCue(beat, options.from) };
     case 'settle':
-      return { listening: false, releaseBeat: null, engaged: state.engaged };
+      return { ...resting, engaged: state.engaged };
     default:
       throw new RangeError(`Unknown crowd cue: ${action}`);
   }
 }
 
-export function pose(person, recipe, state, beat) {
+export function pose(person, recipe, state, beat, group = groupAt(state.group, beat)) {
   const target = recipe.section === 'all' || recipe.section === person.section;
   const listening = target && state.listening;
   const elapsed = state.releaseBeat === null ? -1 : beat - state.releaseBeat - person.delay;
@@ -45,11 +53,12 @@ export function pose(person, recipe, state, beat) {
   const intensity = responds ? Math.min(1, elapsed * 4, (recipe.beats - elapsed) * 1.7) : 0;
   const pulse = (1 - Math.cos(beat * 2 * Math.PI + person.phase * 0.12)) / 2;
   const sway = Math.sin(beat * Math.PI / 2 + person.phase) * (state.engaged ? 0.075 : 0);
-  return {
+  return groupPose({
     lean: sway * (listening ? 0.25 : 1) + (listening ? 0.10 * person.hand : 0),
     bob: state.engaged && !listening ? 0.055 * pulse : 0,
     jump: recipe.interaction === 'pump' && person.look === 1 ? intensity * 0.27 * pulse : 0,
     lift: recipe.interaction === 'pump' ? intensity * (0.50 + pulse * 0.50) : intensity,
     listening, quiet: recipe.interaction === 'quiet',
-  };
+    gesture: null, facing: 0, mouth: 0,
+  }, person, group);
 }
