@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: MIT
+export function makeAudience(seed) {
+  if (!Number.isSafeInteger(seed)) throw new TypeError('Crowd seed must be an integer');
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const people = [];
+  for (const [row, count] of [51, 41, 31, 23].entries()) {
+    let leaderDelay;
+    for (let col = 0; col < count; col++) {
+      const place = col % 4;
+      if (place === 0) leaderDelay = random() * 0.18;
+      const x = (col + 0.5 + (random() - 0.5) * 0.55) / count;
+      people.push({
+        x, row, section: x < 1 / 3 ? 'left' : x < 2 / 3 ? 'center' : 'right',
+        delay: leaderDelay + place * 0.23, watcher: place === 3,
+        phase: random() * Math.PI * 2, build: 0.84 + random() * 0.32,
+        look: Math.floor(random() * 4), shade: Math.floor(random() * 4),
+        hand: random() < 0.5 ? -1 : 1,
+      });
+    }
+  }
+  return people;
+}
+
+export const resting = Object.freeze({ listening: false, releaseBeat: null, engaged: false });
+
+export function applyCue(state, action, beat) {
+  if (!Number.isFinite(beat)) throw new TypeError('Beat position must be finite');
+  switch (action) {
+    case 'call':
+      return state.listening ? state : { listening: true, releaseBeat: null, engaged: true };
+    case 'release':
+      return state.listening ? { listening: false, releaseBeat: Math.ceil(beat), engaged: true } : state;
+    case 'settle':
+      return { listening: false, releaseBeat: null, engaged: state.engaged };
+    default:
+      throw new RangeError(`Unknown crowd cue: ${action}`);
+  }
+}
+
+export function pose(person, recipe, state, beat) {
+  const target = recipe.section === 'all' || recipe.section === person.section;
+  const listening = target && state.listening;
+  const elapsed = state.releaseBeat === null ? -1 : beat - state.releaseBeat - person.delay;
+  const responds = target && !person.watcher && elapsed >= 0 && elapsed < recipe.beats;
+  const intensity = responds ? Math.min(1, elapsed * 4, (recipe.beats - elapsed) * 1.7) : 0;
+  const pulse = (1 - Math.cos(beat * 2 * Math.PI + person.phase * 0.12)) / 2;
+  const sway = Math.sin(beat * Math.PI / 2 + person.phase) * (state.engaged ? 0.075 : 0);
+  return {
+    lean: sway * (listening ? 0.25 : 1) + (listening ? 0.10 * person.hand : 0),
+    bob: state.engaged && !listening ? 0.055 * pulse : 0,
+    jump: recipe.interaction === 'pump' && person.look === 1 ? intensity * 0.27 * pulse : 0,
+    lift: recipe.interaction === 'pump' ? intensity * (0.50 + pulse * 0.50) : intensity,
+    listening, quiet: recipe.interaction === 'quiet',
+  };
+}

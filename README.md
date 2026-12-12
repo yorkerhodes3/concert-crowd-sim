@@ -1,0 +1,71 @@
+# Concert Crowd Sim
+
+**[Try the live rehearsal](https://yorkerhodes3.github.io/concert-crowd-sim/) · [Method and embedding guide](https://yorkerhodes3.github.io/concert-crowd-sim/method.html)**
+
+A code-drawn concert audience for the foreground of a showcase. Invite a section, hold for a few beats, then reveal your exhibit. The first hands go up, neighbors follow, and some people just listen. Try **Next exhibit** instead: the page changes, but the crowd doesn't cheer.
+
+## What works today
+
+The static Pages demo and reusable browser module ship three original, silent presets: **Your turn** (a left-section reply, 111 BPM), **Catch the beat** (a room-wide rhythmic lift, 120 BPM) and **The entrance** (a quieter center-section reveal, 109 BPM). The transparent overlay has no runtime dependencies, downloads no video or music, and leaves host controls clickable. It starts still when the viewer prefers reduced motion.
+
+This is the first rehearsal, **not the full v1**. Sampling a permitted edit once, reviewing and saving a multi-interval beat map, and following a real song transport are specified but not yet implemented. Live audio sensing is outside the design. The 500-figure performance target and five-viewer readability review are acceptance targets, not published results.
+
+## Run locally
+
+With Node.js 22 or later, from the repository root:
+
+```sh
+npm start
+```
+
+Open **http://127.0.0.1:4173/concert-crowd-sim/**. The demo needs no package install or build; the local server deliberately uses a Pages-style project prefix. Node is not required on the published site.
+
+## Embed in your showcase
+
+Copy [docs/crowd/](./docs/crowd/) and the [MIT notice](./LICENSE) into the published directory of your showcase. Keep the three modules together. This example works at a GitHub Pages repository path as well as a custom domain; the module URL is relative to the page. Put it after your stage markup:
+
+```html
+<section id="stage" style="position:relative; height:18rem">
+  <h2 id="exhibit">First exhibit</h2>
+</section>
+<p>Simulated audience</p>
+<button id="invite">Invite left</button>
+<button id="reveal">Reveal exhibit</button>
+<button id="motion">Pause crowd</button>
+<button id="visibility">Hide crowd</button>
+<script type="module">
+  import { mountCrowd } from './crowd/overlay.js';
+  const el = id => document.getElementById(id);
+  const crowd = mountCrowd(el('stage'), { preset: 'your-turn', seed: 41 });
+
+  el('invite').onclick = () => crowd.cue('call');
+  el('reveal').onclick = () => {
+    el('exhibit').textContent = 'New exhibit';
+    crowd.cue('release');
+  };
+  function labels() {
+    el('motion').textContent = crowd.paused ? 'Resume crowd' : 'Pause crowd';
+    el('visibility').textContent = crowd.visible ? 'Hide crowd' : 'Show crowd';
+  }
+  el('motion').onclick = () => { crowd.setPaused(!crowd.paused); labels(); };
+  el('visibility').onclick = () => { crowd.setVisible(!crowd.visible); labels(); };
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', labels);
+  labels();
+</script>
+```
+
+`cue('settle')` cancels a call or ends the response. `cue('release')` returns `false` if no call is open. `setPreset('catch-the-beat')` or `setPreset('the-entrance')` starts a new rehearsal with the same cast. `dispose()` removes the overlay and its listeners when the host removes the scene. The host owns the disclosure and viewer controls; ordinary navigation need not send any crowd event.
+
+## Method, evidence and status
+
+- [Approved concept](./concept-idea.md), [specification](./SPECIFICATION.md), [implementation plan](./PLAN.md) and [working backlog](./BACKLOG.md).
+- [Shot inventory](./scene-inventory.md) and [beat measurements](./beat-study.md): observations are separate from animation choices. Reference media are linked, not copied. The [research files](./research/) are not published as part of the site.
+- `npm run effort` reports actual elapsed work by milestone and the project total. Any time beyond the original 50%-buffered allowance is reported separately. See the [time convention](./PLAN.md#10-rough-effort-and-schedule).
+
+## Contribute and publish
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for checks and Pages setup. Only [docs/](./docs/) is deployed. The approach follows the CoLab [project startup guide](https://github.com/Ethical-Tech-CoLab/project-startup-guide) (review gates and static Pages deployment), [Brooklyn Bridge digital twin](https://github.com/Ethical-Tech-CoLab/brooklyn-bridge-3d) (linked sources and confidence limits), and [usage-calc](https://github.com/Ethical-Tech-CoLab/usage-calc) (measured time distinguished from estimates).
+
+## License
+
+[MIT](./LICENSE) for this project's original code and accompanying documentation: showcases can copy, modify and redistribute the module with the notice. This does not relicense third-party performances, recordings, imagery, or separately licensed development tools.

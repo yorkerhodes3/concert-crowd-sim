@@ -1,0 +1,3 @@
+milestone,start_utc,end_utc,work
+M0,2026-12-12T22:16:21Z,2026-12-12T22:22:06Z,Repository and CoLab review - planning approval - tooling and publication setup
+M1,2026-12-12T22:22:06Z,2026-12-12T22:25:31Z,Seeded preset responses - host cues and viewer controls - deterministic cue checks

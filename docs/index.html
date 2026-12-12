@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191923">
+  <meta name="description" content="Try a code-drawn concert audience that waits for your showcase reveal. No footage, microphone or live audio analysis.">
+  <title>Concert Crowd Sim · Rehearsal</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./demo.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to rehearsal</a>
+  <header class="mast"><div class="wrap bar">
+    <a class="brand" href="./"><img src="./mark.svg" width="32" height="32" alt="">Concert Crowd Sim</a>
+    <nav aria-label="Project"><a href="./" aria-current="page">Demo</a><a href="./method.html">Method</a><a href="https://github.com/yorkerhodes3/concert-crowd-sim">Source</a></nav>
+  </div></header>
+  <main id="main" class="wrap">
+    <div class="intro">
+      <div><p class="kicker">Foreground studies <span>/</span> 001</p><h1>An audience on cue.</h1></div>
+      <p class="lede">A concert crowd for a showcase page. The beat keeps time; <strong>you decide when the audience answers.</strong></p>
+    </div>
+    <section aria-label="Live sample showcase" class="showcase">
+      <div class="stage" id="stage" data-exhibit="0">
+        <div class="sky-art" aria-hidden="true"><div class="orbit"><i></i></div></div>
+        <div class="stage-copy"><p class="stage-meta">Light studies <span>/</span> <span id="exhibit-number">01 of 03</span></p>
+          <h2 id="exhibit-title">First light</h2><p id="exhibit-detail">Amber rising over the house.</p>
+        </div>
+        <button id="next" class="host-action" type="button">Next exhibit <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="caption"><strong><i aria-hidden="true"></i>Simulated audience</strong><span>Host page above &middot; transparent crowd below</span></div>
+    </section>
+    <section class="desk" aria-labelledby="desk-title">
+      <div class="desk-head"><div><p class="kicker">Operator controls</p><h2 id="desk-title">Rehearsal desk</h2></div>
+        <div class="viewer"><button id="pause" type="button" disabled>Pause crowd</button><button id="hide" type="button" disabled>Hide crowd</button></div>
+      </div>
+      <fieldset id="controls" disabled>
+        <legend class="sr-only">Choose a preset and cue the audience</legend>
+        <div class="instruments">
+          <div class="preset"><label for="preset">01 / Scene preset</label>
+            <select id="preset">
+              <option value="your-turn">Your turn</option><option value="catch-the-beat">Catch the beat</option><option value="the-entrance">The entrance</option>
+            </select>
+            <span class="meter" id="tempo">111 BPM &middot; silent clock</span>
+          </div>
+          <div class="cues"><span class="control-label">02 / Host cues</span>
+            <div class="buttons"><button id="invite" type="button">Invite left</button><button class="primary" id="reveal" type="button">Reveal exhibit</button><button id="cancel" type="button">Cancel call</button></div>
+            <p id="guidance">Invite the left side. Hold as long as you like, then reveal to let them answer.</p>
+          </div>
+        </div>
+      </fieldset>
+      <p class="readout"><span>Last cue</span> <output id="outcome" role="status">Ready. No call is open.</output></p>
+      <noscript><p>The crowd rehearsal needs JavaScript. The <a href="./method.html">method and embedding guide</a> works without it.</p></noscript>
+    </section>
+    <aside class="note"><strong>Why try Next?</strong> It changes the exhibit without cueing the crowd. Try it during a hold, then compare it with Reveal. <a href="./method.html">Read the method &rarr;</a></aside>
+  </main>
+  <footer class="wrap foot"><span>Concert Crowd Sim / Showcase tools</span><a href="https://github.com/yorkerhodes3/concert-crowd-sim/blob/main/LICENSE">MIT licensed</a></footer>
+</body>
+</html>

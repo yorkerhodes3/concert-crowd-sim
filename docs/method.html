@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191923">
+  <meta name="description" content="How the foreground crowd works, what the concert references establish, and how to embed it on another GitHub Pages site.">
+  <title>Method &amp; embedding · Concert Crowd Sim</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to method</a>
+  <header class="mast"><div class="wrap bar">
+    <a class="brand" href="./"><img src="./mark.svg" width="32" height="32" alt="">Concert Crowd Sim</a>
+    <nav aria-label="Project"><a href="./">Demo</a><a href="./method.html" aria-current="page">Method</a><a href="https://github.com/yorkerhodes3/concert-crowd-sim">Source</a></nav>
+  </div></header>
+  <main id="main" class="wrap prose">
+    <p class="kicker">Foreground studies <span>/</span> Field notes</p>
+    <h1>What makes a reply?</h1>
+    <p>The crowd is an illustration of a presenter's cue, not a measure of viewer sentiment. <a href="./">Try the rehearsal</a> once with <strong>Next exhibit</strong> and once with <strong>Invite &rarr; Reveal</strong>. The exhibit changes in both cases. Only the second should get an answer.</p>
+    <section><h2>One exchange, four steps</h2>
+      <ol>
+        <li><strong>Call.</strong> The host invites a named section. Heads tip toward the stage; a held invitation does not expire into applause.</li>
+        <li><strong>Release.</strong> Only a designated reveal consumes that open call. The reply starts on the next beat boundary of the preset clock.</li>
+        <li><strong>Spread.</strong> Each row has small pockets. The first participant lifts, neighbors follow with short delays, and a watcher stays quiet. A seed keeps the same people in place. These are authored timing rules, not a model fitted to attendees.</li>
+        <li><strong>Settle.</strong> The gesture fades after a few beats or the host can cancel it. A viewer can pause or hide the decoration without pausing the host.</li>
+      </ol>
+    </section>
+    <section id="presets"><h2>Three starting points</h2>
+      <dl>
+        <dt>Your turn / 111 BPM</dt><dd>A left-section call with raised arms. Keep the slow sway on a subdivision; it doesn't need its own song tempo.</dd>
+        <dt>Catch the beat / 120 BPM</dt><dd>A whole-room accent after an invitation. Some elbows pump, a few bodies jump, and quiet neighbors still watch.</dd>
+        <dt>The entrance / 109 BPM</dt><dd>A center-section reveal with a small inward arm movement. The response need not break the skyline.</dd>
+      </dl>
+      <p>These are silent, fixed-tempo presets. The approved authoring method is to sample a permitted edit once, review intervals and beat anchors, then let a page advance, song-section marker or presenter cue start the prepared script. Timing changes do <em>not</em> release a call. File sampling, saved multi-interval maps and media transport adapters are planned, not present in this first demo. No microphone or live detector is used.</p>
+    </section>
+    <section id="embed"><h2>Embed on another Pages site</h2>
+      <p>Copy the <a href="https://github.com/yorkerhodes3/concert-crowd-sim/tree/main/docs/crowd">crowd module folder</a> unchanged into the host site's published directory, alongside a copy of the <a href="https://github.com/yorkerhodes3/concert-crowd-sim/blob/main/LICENSE">MIT notice</a>. Import it relative to the host page. Do not start the URL with <code>/</code>: on a project site, that points at the account root instead of your showcase.</p>
+      <pre><code>import { mountCrowd } from './crowd/overlay.js';
+
+const crowd = mountCrowd(stage, { preset: 'your-turn', seed: 41 });
+invite.onclick = () =&gt; crowd.cue('call');
+reveal.onclick = () =&gt; crowd.cue('release');
+cancel.onclick = () =&gt; crowd.cue('settle');</code></pre>
+      <p><code>stage</code> is a positioned HTML element with its own height. Wire those calls to the host's actual invitation, completed reveal and cancellation; leave ordinary navigation unbound. The <a href="https://github.com/yorkerhodes3/concert-crowd-sim#embed-in-your-showcase">README has a copyable host example</a>, including viewer controls. Call <code>dispose()</code> when removing the scene.</p>
+      <p>The transparent canvas occupies only the lower 30% of its host, ignores pointer events and is hidden from assistive technology. Keep the <strong>Simulated audience</strong> label and buttons in the host DOM. The module respects reduced motion and requires neither the demo stylesheet nor a CDN.</p>
+    </section>
+    <section id="evidence"><h2>Observation is not choreography</h2>
+      <p>The <a href="https://github.com/yorkerhodes3/concert-crowd-sim/blob/main/scene-inventory.md#crowd-shot-cards">timestamped shot cards</a> distinguish visible poses from proposed animation. A raised fist in a still does not establish a downbeat. The <a href="https://github.com/yorkerhodes3/concert-crowd-sim/blob/main/beat-study.md">beat study</a> separately measured five 16-second excerpts from each reference edit.</p>
+      <p>HERÓP suggests half-time motion against an approximately 111 BPM pulse. Herhlaup's late 118.5 BPM estimate is not a confirmed change. ENTER VALHALLA stayed near 109 BPM in the samples, but its later bass crest was about 230–243 ms later on the reference grid. Audition that section before defining a new anchor; do not apply a blanket delay. No source frames, music, analysis files or tracking services are loaded by this site.</p>
+    </section>
+  </main>
+  <footer class="wrap foot"><span>Concert Crowd Sim / Showcase tools</span><a href="./">Back to rehearsal</a></footer>
+</body>
+</html>
