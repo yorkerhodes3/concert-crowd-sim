@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { servePages } from './preview.mjs';
+import { checkComparison } from './check-comparison.mjs';
 
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' });
 const servers = [];
@@ -92,6 +93,7 @@ try {
   }
 
   await checkGroupCues(browser, base);
+  await checkComparison(browser, base);
 
   // Use the documented example verbatim under a different Pages project name.
   consumerDir = await mkdtemp(join(tmpdir(), 'concert-pages-check-'));

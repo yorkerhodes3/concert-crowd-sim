@@ -13,6 +13,8 @@ npm run test:browser
 
 The first two commands use only Node.js (22+). The last command uses locally installed stable Google Chrome through the pinned development dependency. It starts and stops its own loopback server and exercises both a project subpath and a separate showcase embed. For manual rehearsal use `npm start`; check the protected top 70%, a host control under the foreground, and reduced motion.
 
+The browser suite also exercises the comparison room with an original four-second silent moving-bar WebM in `test/fixtures/`. It is only an input for real metadata, seek, playback and EOF checks, not a rendered concert or a published asset. Provider failure tests don't contact YouTube; live provider behavior is qualified separately in the [score study](./score-study.md).
+
 Log each actual UTC work block once in [effort.csv](./effort.csv). Use a new row when the milestone changes, exclude inactive waits and don't count parallel tests twice. The budget comes from the approved plan, not from a new estimate in each pull request. Explain any excess and the corrective action in the backlog.
 
 ## GitHub Pages

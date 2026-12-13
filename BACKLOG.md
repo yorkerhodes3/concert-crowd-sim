@@ -21,9 +21,9 @@ Hours are base estimates for one sitting; the [plan](./PLAN.md#10-rough-effort-a
 | T-006 | M2: Establish map identity and validation | FR-02 | 2 | Compare usage, edit, trim and rate. Reject overlapping, reversed or nonfinite intervals and nonpositive BPM; surface the reason. Missing or stale maps use only an authored fallback or idle. |
 | T-007 | M2: Sample clean clicks into candidate intervals | FR-01 | 4 | Use a known steady click and a 96/120 BPM recording with marked beats. Produce one interval for the former and both rates within 1 BPM and anchors within 1/8 beat for the latter. |
 | T-008 | M2: Review, correct and save the exact usage's map | FR-01, FR-02 | 3 | Show pending/error states, correct an anchor, mark a passage unmetered and replay the saved result twice without sampling. Failure must not overwrite the last reviewed map. |
-| T-009 | M2: Schedule intervals from the host position | FR-03 | 2 | For the approved example start at 0.25 s, change at 5.25 s and beat again at 5.75 s. Skip a rendering frame across the boundary; no catch-up burst. |
+| T-009 | M2: Schedule intervals from the host position | FR-03 | 2 | The comparison sampler verifies the 0.25/5.25/5.75 s fixture. Bind that same timing map to a real showcase's page advance and song marker; neither should replay missed cues. |
 | T-010 | M2: Bind page, song and manual transitions | FR-03, FR-05 | 3 | Start the same script by page or song marker. Apply duplicate IDs once, reject stale runs/unknown targets visibly in rehearsal, and re-anchor without releasing a call. |
-| T-011 | M2: Handle the transport lifecycle | FR-06 | 2 | Pause/resume, seek past a queued reply, change track and exit. Resume on current phase; no stale actions fire. Continuing the same soundtrack on a new page preserves its position. |
+| T-011 | M2: Handle the transport lifecycle | FR-06 | 2 | Reference media lifecycle is exercised in the comparison room. Verify a real showcase's page transition preserves soundtrack phase and an exited usage cannot deliver a stale reply. |
 | T-012 | M3: Compose the energetic and quiet poses | FR-07 | 3 | Show sways, nods, pumps, claps and a jump with dip and landing; contrast an excited response with a smile or hand to chest. Keep individual stance and local group influence consistent. |
 | T-013 | M3: Swap camera, stage and response independently | FR-08 | 3 | Compare responder IDs/times before and after a camera switch mid-reply. Swap showcase edge for runway, then raised arms for a quiet response without editing the cue script. |
 | T-014 | M3: Draw near and far groups at different detail | FR-07, FR-08 | 2 | Keep all 500 figures visible in the scale fixture. Changing detail must not change who answers or when. |
@@ -35,6 +35,11 @@ Hours are base estimates for one sitting; the [plan](./PLAN.md#10-rough-effort-a
 ## Later - not needed for v1
 
 Extra prop variants and scenic presets can wait. A navigable small venue, stadium and optional recording/export belong to a future scope decision; none is a dependency of the first reveal.
+
+| ID | Follow-up from the [comparison study](./score-study.md) | Ref / acceptance |
+| --- | --- | --- |
+| T-027 | **2D first:** persistent phone/cup occupancy and paired shoulder contact, then a human review of the exact edit's cue phase. | FR-07: an occupied hand stays on its prop through the 1:16 passage; a linked pair can lean without losing contact at 1:54. Record timestamped onset and exit observations. |
+| T-028 | **After the 2D study is accepted:** replay the same score and seed in a small 3D venue with authored rail, stage-side and wide camera positions. | FR-08: at identical media times, camera changes preserve responder IDs, pose phase and fades. Compare framing and occlusion separately from movement; stadium-scale work remains later. |
 
 ## Blocked
 
@@ -56,6 +61,8 @@ The [concept](./concept-idea.md#reviewer-sign-off), [specification](./SPECIFICAT
 | T-022 | M3: Enlarge the rehearsal without resetting it | FR-08, FR-09 | [Browser checks](./tools/check-browser.mjs): native full screen and expanded-tab fallback enlarge the crowd and keep the same paused wave, controls and exhibit through exit. |
 | T-023 | M3: Eight performer-cued movements, including live direction and two kinds of gathering | FR-05, FR-07 | [Performer cue study](./scene-inventory.md#performer-cue-study) separates within-shot motion from edited associations and authored extensions. [Choreography checks](./test/choreography.test.mjs) exercise articulated limbs, beat variation, moving targets, and local floor travel. |
 | T-024 | M3: Project the same stage-space poses from rear and raised floor views | FR-08 | [Browser checks](./tools/check-browser.mjs) switch cameras on a frozen gathering and recover the same pose. The [3D rig example](./README.md#using-the-eight-poses-in-a-3d-scene) uses metre-scale coordinates without the demo renderer. |
+| T-025 | M2: Reusable full-edit score and shared reference clock | FR-03, FR-06 | [Score tests](./test/score.test.mjs) exercise clip envelopes, tempo/phase changes, deterministic seeks and the full loop seam. [Comparison browser checks](./tools/check-comparison.mjs) exercise native files/URLs, passage loops, edits and recovery. No claim that a general beat sampler is implemented. |
+| T-026 | M3: Side-by-side 2D choreography and control audit | FR-07, FR-08 | [HERÓP study](./score-study.md) compares early, middle and late landmarks, records mixer corrections and separates reference observations from authored filler. |
 
 ## Bugs
 

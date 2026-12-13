@@ -9,3 +9,6 @@ M3,2026-12-13T00:06:33Z,2026-12-13T00:22:39Z,Per-pass wave participation and slo
 M3,2026-12-13T00:32:52Z,2026-12-13T00:33:55Z,Wave rebound and full-screen release preflight - upstream and staged change checks - local browser and model tests
 M3,2026-12-13T02:33:03Z,2026-12-13T03:01:04Z,Performer motion source study - eight portable choreography cues and raised floor view - rig and browser verification
 M3,2026-12-13T03:06:37Z,2026-12-13T03:07:20Z,Performer choreography release preflight - upstream and staged change checks - local browser and model tests
+M3,2026-12-13T03:37:48Z,2026-12-13T03:39:15Z,Full-edit reference read-through and choice of reproducible HEROP comparison landmarks
+M2,2026-12-13T03:39:15Z,2026-12-13T04:21:58Z,Seekable authored score and gesture mixing - comparison player and reference transport - side-by-side evaluation and regression checks
+M2,2026-12-13T18:24:46Z,2026-12-13T18:29:50Z,Comparison room release preflight - reproduce and fix native EOF race - verify full-edit and passage loops

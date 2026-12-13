@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { starterScore } from '../docs/crowd/score.js';
+
+const seek = (page, seconds) => page.locator('#seek').evaluate((slider, t) => {
+  slider.value = String(t); slider.dispatchEvent(new Event('input', { bubbles: true }));
+}, seconds);
+const position = async page => Number(await page.locator('#seek').inputValue());
+async function downloadJSON(page, button) {
+  const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  const stream = await file.createReadStream(), chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
+export async function checkComparison(browser, base) {
+  const url = new URL('compare.html', base).href;
+  const context = await browser.newContext({ viewport: { width: 1250, height: 800 }, reducedMotion: 'reduce' });
+  const page = await context.newPage(), outside = [], errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('request', r => { if (!r.url().startsWith(base) && !r.url().startsWith('blob:')) outside.push(r.url()); });
+  await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T10:00:01Z'));
+  await page.goto(url); await page.getByRole('button', { name: 'Play score', exact: true }).waitFor();
+  assert.equal(await page.locator('#chapters button').count(), 11);
+  assert.equal(Number(await page.locator('#seek').getAttribute('max')), 147.901);
+  await page.context().setOffline(true);
+  await page.clock.fastForward(2500); assert.equal(await position(page), 0);
+  await page.locator('#play').click();
+  const seen = new Set();
+  for (let second = 0; second < 148; second++) {
+    await page.clock.fastForward(1000);
+    seen.add(await page.locator('#passage-title').innerText());
+  }
+  assert.equal(seen.size, 11); assert.ok((await position(page)) < 0.2, 'the full read-through must loop after 147.901 s');
+  await page.locator('#play').click();
+  await seek(page, 62); await page.locator('#play').click(); await page.clock.fastForward(1480);
+  assert.ok(Math.abs((await position(page)) - 63.48) < 0.06);
+  assert.match(await page.locator('#layers').innerText(), /release · right/);
+  await page.locator('#play').click();
+  const frozen = await position(page); await page.clock.fastForward(3000); assert.equal(await position(page), frozen);
+  await page.locator('#back-step').click(); assert.ok(Math.abs((await position(page)) - frozen + 0.25) < 0.011);
+  await page.locator('#next-step').click(); assert.equal(await position(page), frozen);
+  await seek(page, 147.7); await page.locator('#play').click(); await page.clock.fastForward(800);
+  assert.ok(Math.abs((await position(page)) - 0.599) < 0.06, 'full concert must wrap into its opening');
+  await page.locator('#play').click();
+  await page.locator('#chapters button').nth(4).click();
+  await page.locator('#repeat').selectOption('passage');
+  await seek(page, 69.25); await page.locator('#play').click(); await page.clock.fastForward(750);
+  assert.ok(Math.abs((await position(page)) - 60) < 0.06, 'repeat the selected 59.5–69.5 s passage');
+  await page.locator('#play').click();
+  await page.locator('#view').selectOption('floor'); assert.equal(await page.locator('#view-label').innerText(), 'Raised floor');
+  await page.locator('#scripts summary').click();
+  const before = await downloadJSON(page, page.locator('#save-score'));
+  await page.locator('#editor').fill(JSON.stringify({ ...before, cues: [{ action: 'made-up', start: 0, end: 5 }] }));
+  await page.locator('#apply').click();
+  assert.match(await page.locator('#editor-status').innerText(), /Not applied:.*unknown action/);
+  assert.deepEqual(await downloadJSON(page, page.locator('#save-score')), before);
+  await page.locator('#control-score').click(); assert.equal(await page.locator('#score-title').innerText(), 'Control reel');
+  const alternate = starterScore(24, 'A different show');
+  await page.locator('#score-file').setInputFiles({ name: 'another.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(alternate)) });
+  await page.waitForFunction(() => document.querySelector('#score-title').textContent === 'A different show');
+  assert.equal(Number(await page.locator('#seek').getAttribute('max')), 24);
+  await seek(page, 15); await page.locator('#review summary').click(); await page.locator('#comment').fill('Compare the different arm heights.');
+  await page.locator('#add-note').click();
+  const [note] = await downloadJSON(page, page.locator('#save-notes'));
+  assert.equal(note.seconds, 15); assert.equal(note.score, alternate.title); assert.equal(note.reference, 'score only');
+  assert.ok(note.actions.length > 0);
+  await page.locator('#empty-draft').click();
+  await page.locator('#spot-action').selectOption('hands-sway'); await page.locator('#spot-section').selectOption('right');
+  await page.locator('#span').fill('3.5'); await page.locator('#attack').fill('0.5'); await page.locator('#release').fill('0.8');
+  await page.locator('#spot').click();
+  const spotted = JSON.parse(await page.locator('#editor').inputValue());
+  assert.deepEqual(spotted.cues, [{ start: 15, end: 18.5, action: 'hands-sway', section: 'right', fadeIn: 0.5, fadeOut: 0.8 }]);
+  assert.deepEqual(await downloadJSON(page, page.locator('#save-score')), alternate, 'spotting a draft cue must not change the active take');
+  await page.locator('#apply').click(); assert.equal(await position(page), 15);
+  await seek(page, 16); assert.match(await page.locator('#layers').innerText(), /hands-sway · right/);
+  assert.deepEqual(await downloadJSON(page, page.locator('#save-score')), spotted);
+  assert.deepEqual(outside, []); assert.deepEqual(errors, []);
+  await context.close();
+  console.log('All 11 passages played to the loop seam; passage repeats, pause/seek, spotted fades, score import and note export passed offline.');
+
+  // This real, finite WebM is an original silent moving bar, never a published scene asset.
+  const bytes = await readFile(new URL('../test/fixtures/clock.webm', import.meta.url));
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const native = await mobile.newPage(); native.on('pageerror', e => errors.push(e.message));
+  await native.goto(url); await native.getByRole('button', { name: 'Play score', exact: true }).waitFor();
+  await native.locator('#sources summary').click();
+  await mobile.setOffline(true);
+  await native.locator('#file').setInputFiles({ name: 'moving-bar.webm', mimeType: 'video/webm', buffer: bytes });
+  await native.waitForFunction(() => document.querySelector('#score-title').textContent.includes('moving-bar.webm'));
+  const video = native.locator('video');
+  assert.ok(Math.abs(await video.evaluate(v => v.duration) - 4) < 0.01);
+  assert.equal(Number(await native.locator('#seek').getAttribute('max')), 4);
+  assert.ok(await native.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await video.evaluate(v => { v.currentTime = 2.8; });
+  await native.waitForFunction(() => Math.abs(Number(document.querySelector('#seek').value) - 2.8) < 0.15);
+  assert.equal(await native.locator('#passage-title').innerText(), 'Floor phrases');
+  await native.locator('#speed').selectOption('1.5'); assert.equal(await video.evaluate(v => v.playbackRate), 1.5);
+  await video.evaluate(v => v.addEventListener('ended', () => { v.dataset.endedAt = String(v.currentTime); }, { once: true }));
+  await seek(native, 3.75); await native.locator('#play').click();
+  await native.waitForFunction(() => { const v = document.querySelector('video'); return !v.paused && v.currentTime > 0.01 && v.currentTime < 1; });
+  assert.ok(await video.evaluate(v => Number(v.dataset.endedAt) >= v.duration - 0.01), 'rewind must not get ahead of the actual EOF event');
+  await native.locator('#play').click();
+  const at = await video.evaluate(v => v.currentTime);
+  await native.waitForFunction(t => Math.abs(Number(document.querySelector('#seek').value) - t) < 0.16, at);
+  await native.locator('#repeat').selectOption('passage'); await seek(native, 1.55); await native.locator('#play').click();
+  await native.waitForFunction(() => { const v = document.querySelector('video'); return !v.paused && v.currentTime > 0.83 && v.currentTime < 1.25; });
+  await native.locator('#play').click();
+  await native.locator('#repeat').selectOption('off'); await seek(native, 3.8); await native.locator('#play').click();
+  await native.waitForFunction(() => document.querySelector('video').paused && Number(document.querySelector('#seek').value) > 3.95);
+  await native.locator('#detach').click(); assert.equal(await video.count(), 0);
+  await native.locator('#scripts summary').click(); await native.locator('#reference-score').click();
+  await native.locator('#pairing').selectOption('keep');
+  await native.locator('#file').setInputFiles({ name: 'another.webm', mimeType: 'video/webm', buffer: bytes });
+  await native.waitForFunction(() => document.querySelector('#notice').textContent.includes('Different lengths'));
+  assert.match(await native.locator('#score-title').innerText(), /HERÓP/);
+  assert.equal(Number(await native.locator('#seek').getAttribute('max')), 4);
+  await native.locator('#file').setInputFiles({ name: 'broken.mp4', mimeType: 'video/mp4', buffer: Buffer.from('not a video') });
+  await native.waitForFunction(() => document.querySelector('#reference-badge').textContent === 'error');
+  assert.ok(await native.locator('#play').isDisabled());
+  await native.locator('#detach').click();
+  await mobile.setOffline(false);
+  // Test a directly playable remote URL without depending on somebody else's website in CI.
+  const testURL = 'https://media.example.test/rehearsal.webm';
+  await native.route(testURL, route => route.fulfill({ contentType: 'video/webm', body: bytes }));
+  await native.locator('#pairing').selectOption('starter'); await native.locator('#url').fill(testURL);
+  await native.locator('#load-url').click();
+  await native.waitForFunction(() => document.querySelector('#score-title').textContent.includes('rehearsal.webm'));
+  assert.equal(Number(await native.locator('#seek').getAttribute('max')), 4);
+  await native.locator('#detach').click();
+  // An unavailable provider must not silently run a pretend synchronized reference clock.
+  await native.route('https://www.youtube.com/iframe_api', route => route.abort());
+  await native.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Unavailable test player</title>' }));
+  await native.locator('#reference-score').click(); await native.locator('#connect').click();
+  await native.waitForFunction(() => document.querySelector('#reference-badge').textContent === 'error');
+  assert.match(await native.locator('#notice').innerText(), /YouTube player API unavailable/);
+  await native.locator('#detach').click(); assert.ok(await native.locator('#play').isEnabled());
+  assert.deepEqual(errors, []); await mobile.close();
+  console.log('Actual file/URL media clock, mobile layout, native seeks, EOF loop/stop, mismatch and provider-error recovery passed.');
+}

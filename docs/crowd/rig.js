@@ -2,6 +2,7 @@
 export const floorWidth = 24;
 export const rowGap = 1.2;
 export const middleZ = -1.5 * rowGap;
+export const restingWrists = [[-0.14, -0.91, 0.10], [0.14, -0.91, 0.10]];
 
 export function anatomy(person) {
   const bits = person.waveSeed;
@@ -50,7 +51,7 @@ export function articulate(person, intent, blend) {
   };
   for (const [i, side] of [-1, 1].entries()) {
     const shoulder = [side * 0.19 * size + lean, 1.38 * size - dip, 0];
-    const rest = [side * 0.14, -0.91, 0.10], wrist = intent.wrists[i] ?? rest;
+    const rest = restingWrists[i], wrist = intent.wrists[i] ?? rest;
     const goal = rest.map((v, k) => (v + (wrist[k] - v) * blend) * reach);
     const arm = solveArm(shoulder, goal, side, person.upperArm, person.forearm);
     rig.shoulders.push(shoulder); rig.elbows.push(arm.elbow); rig.hands.push(arm.hand);

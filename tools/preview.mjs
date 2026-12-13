@@ -4,7 +4,7 @@ import { join, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const site = fileURLToPath(new URL('../docs/', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 export async function servePages({ directory = site, prefix = '/concert-crowd-sim/', port = 0 } = {}) {
   const files = new Map();

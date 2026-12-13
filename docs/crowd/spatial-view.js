@@ -3,6 +3,9 @@ import { floorWidth, middleZ, rowGap } from './rig.js';
 
 const angle = 0.36, ca = Math.cos(angle), sa = Math.sin(angle);
 const spanX = floorWidth * ca + 3 * rowGap * sa, spanZ = floorWidth * sa + 3 * rowGap * ca;
+export const coats = ['#232031', '#313044', '#352630', '#192532'];
+export const heads = ['#ab795f', '#785044', '#b98965', '#624039'];
+export const hair = ['#34242c', '#51342d', '#91644b', '#1d1b28'];
 
 export function place(root, person, camera, w, h, band) {
   const [x, y, z] = root;
@@ -28,7 +31,7 @@ function link(ctx, a, b, width, color) {
   ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
 }
 
-export function drawRig(ctx, p, rig, site, camera, coat, skin, hair) {
+export function drawRig(ctx, p, rig, site, camera, coat, skin, hair, rim) {
   const floor = camera === 'floor', yaw = rig.heading - (floor ? angle : 0);
   const c = Math.cos(yaw), s = Math.sin(yaw), size = p.build;
   const project = ([x, y, z]) => {
@@ -42,7 +45,11 @@ export function drawRig(ctx, p, rig, site, camera, coat, skin, hair) {
     link(ctx, shoulders[i], elbows[i], 0.125 * size, coat);
     link(ctx, elbows[i], hands[i], 0.086 * size, skin);
     const [x, y] = hands[i];
-    if (rig.fists[i]) {
+    if (rig.grip) {
+      const g = rig.grip[i], rx = size * (0.055 + 0.020 * g), ry = size * (0.083 - 0.017 * g);
+      ctx.fillStyle = skin; ctx.beginPath();
+      ctx.roundRect(x - rx, y - ry, 2 * rx, 2 * ry, rx * (1 - 0.55 * g)); ctx.fill();
+    } else if (rig.fists[i]) {
       ctx.fillStyle = skin; ctx.beginPath();
       ctx.roundRect(x - 0.075 * size, y - 0.066 * size, 0.15 * size, 0.132 * size, 0.035 * size); ctx.fill();
     } else ellipse(ctx, x, y, 0.055 * size, 0.083 * size, skin);
@@ -73,6 +80,12 @@ export function drawRig(ctx, p, rig, site, camera, coat, skin, hair) {
     if (p.look === 0) ellipse(ctx, hx + (0.09 * c - 0.10 * s) * size, hy + 0.10 * size, 0.11 * size, 0.23 * size, hair);
   }
   if (p.look === 2) ellipse(ctx, hx - (0.10 * c + 0.115 * s) * size, hy - 0.135 * size, 0.085 * size, 0.09 * size, hair);
+  if (rim) {
+    ctx.strokeStyle = rim; ctx.lineWidth = 0.014 * size;
+    ctx.beginPath(); ctx.ellipse(hx, hy - 0.02 * size, 0.152 * size, 0.193 * size, 0, 3.58, 4.81); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mid - half, top + 0.07 * size);
+    ctx.quadraticCurveTo(mid - half * 0.74, top + 0.018 * size, mid - half * 0.43, top - 0.003 * size); ctx.stroke();
+  }
   for (let i = 0; i < 2; i++) if (hands[i][2] < 0) drawArm(i);
   ctx.restore();
 }

@@ -148,11 +148,16 @@ export function motionAt(cue, beat) {
   return { kind: 'motion', cue, beat, age, fade, focus };
 }
 
-export function motionRig(person, frame) {
+export function motionIntent(person, frame, phase = 0) {
   const a = standing(), age = frame.age - lag(person), name = frame.cue.name;
   if (age > 0 && (!person.watcher || name === 'follow' || name === 'look-gather')) {
-    motions[name].sample(person, age, a, frame);
+    motions[name].sample(person, age + phase, a, frame);
   }
   if (frame.fade < 1) a.heading = Math.atan2(Math.sin(a.heading), Math.cos(a.heading));
-  return articulate(person, a, ease(age / 0.55) * frame.fade);
+  return { intent: a, weight: ease(age / 0.55) * frame.fade };
+}
+
+export function motionRig(person, frame) {
+  const { intent, weight } = motionIntent(person, frame);
+  return articulate(person, intent, weight);
 }

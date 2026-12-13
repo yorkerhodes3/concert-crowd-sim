@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { getPreset } from './presets.js';
 import { applyCue, cueAt, makeAudience, pose, resting } from './model.js';
-import { drawFocus, drawRig, ellipse, place } from './spatial-view.js';
-
-const coats = ['#232031', '#313044', '#352630', '#192532'];
-const heads = ['#ab795f', '#785044', '#b98965', '#624039'];
-const hair = ['#34242c', '#51342d', '#91644b', '#1d1b28'];
+import { coats, drawFocus, drawRig, ellipse, hair, heads, place } from './spatial-view.js';
 
 function arm(ctx, side, elbowX, elbowY, handX, handY, shirt, skin) {
   ctx.lineCap = 'round';

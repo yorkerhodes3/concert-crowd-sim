@@ -1,6 +1,6 @@
 # Concert Crowd Sim
 
-**[Try the live rehearsal](https://yorkerhodes3.github.io/concert-crowd-sim/) · [Method and embedding guide](https://yorkerhodes3.github.io/concert-crowd-sim/method.html)**
+**[Try the live rehearsal](https://yorkerhodes3.github.io/concert-crowd-sim/) · [Comparison room](https://yorkerhodes3.github.io/concert-crowd-sim/compare.html) · [Method and embedding guide](https://yorkerhodes3.github.io/concert-crowd-sim/method.html)**
 
 A code-drawn concert audience for the foreground of a showcase. Invite a section, hold for a few beats, then reveal your exhibit. The first hands go up, neighbors follow, and some people just listen. Try **Next exhibit** instead: the page changes, but the crowd doesn't cheer.
 
@@ -14,7 +14,9 @@ Under **Performer choreography**, choose a movement and press **Cue movement**. 
 
 Choose **Full screen** under the demo to enlarge the visual. **Show controls** opens the same rehearsal desk without restarting the cue. Use **Exit full screen** or Escape to return. Where browser full screen is unavailable, the demo can still fill the tab.
 
-This is the first rehearsal, **not the full v1**. Sampling a permitted edit once, reviewing and saving a multi-interval beat map, and following a real song transport are specified but not yet implemented. Live audio sensing is outside the design. The 500-figure performance target and five-viewer readability review are acceptance targets, not published results.
+**Compare** plays a complete [147.901-second HERÓP score](./docs/scores/herop.json) next to its optional original player, or runs silently with no external requests. Loop the whole concert or a passage, scrub, step by a quarter second, and spot new cues with individual fades. Bring a different video and import or author its JSON score. The [control audit](./score-study.md) records where the match works and where it does not.
+
+This is **not the full v1**. The comparison player follows real media time and supports authored tempo/phase intervals. Automatically sampling a permitted edit once and reviewing the detected beat map remain planned. Live sensing is outside the design. The 500-figure performance target and five-viewer readability review are acceptance targets, not published results.
 
 ## Run locally
 
@@ -25,6 +27,8 @@ npm start
 ```
 
 Open **http://127.0.0.1:4173/concert-crowd-sim/**. The demo needs no package install or build; the local server deliberately uses a Pages-style project prefix. Node is not required on the published site.
+
+For the concert study, open **http://127.0.0.1:4173/concert-crowd-sim/compare.html**. Start with **Load reference player → Play both**, or **Play score** offline. Browser/rights restrictions may prevent a given embed from playing. Use a permitted local file or open the original at the displayed time; the app never silently pretends that a failed player is synchronized.
 
 ## Embed in your showcase
 
@@ -121,6 +125,7 @@ function sampleCast(beat) {
 
 - [Approved concept](./concept-idea.md), [specification](./SPECIFICATION.md), [implementation plan](./PLAN.md) and [working backlog](./BACKLOG.md).
 - [Shot inventory](./scene-inventory.md) and [beat measurements](./beat-study.md): observations are separate from animation choices. Reference media are linked, not copied. The [research files](./research/) are not published as part of the site.
+- [Full-edit score study and format](./score-study.md). To drive a transparent host canvas, copy the crowd modules and a JSON score, call `compileScore(raw)` once, and create `draw = scoreView(canvas, score.seed)`. The host supplies `draw(scoreFrame(score, media.currentTime))` when rendering or seeking. Import the compiler/sampler from [score.js](./docs/crowd/score.js) and the renderer from [score-view.js](./docs/crowd/score-view.js). No comparison UI or third-party player is needed by the host.
 - `npm run effort` reports actual elapsed work by milestone and the project total. Any time beyond the original 50%-buffered allowance is reported separately. See the [time convention](./PLAN.md#10-rough-effort-and-schedule).
 
 ## Contribute and publish

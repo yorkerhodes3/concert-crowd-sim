@@ -1,0 +1,44 @@
+# Full-edit comparison: HERÓP, rail to runway
+
+**Verdict:** the 2D controls can score the room's **timing, direction and changing participation** across an entire edit. They do not yet reproduce what makes the tight rail shots convincing: an occupied hand, a friend's weight on a shoulder, or a face holding back tears. The next useful control is an *occupied hand that stays occupied across cues*, not a more elaborate spin.
+
+Open the **Compare** tab of the demo, or serve the project with `npm start` and open [`compare.html`](./docs/compare.html). **Load reference player → Play both** uses the official player, not a local copy. For a repeatable comparison choose a passage, select **This passage**, then pause and step by a quarter second. A rear/floor override lets you hold the viewpoint constant. The meters show each cue's authored envelope; the percentage in a layer label is its seeded eligibility, not a measured audience statistic.
+
+## What was compared
+
+- **Reference:** [VYRMA, HERÓP (exact watch edit)](https://www.youtube.com/watch?v=Tdpn-RTOT7c), 147.901 s. The [JSON score](./docs/scores/herop.json) spans 0 to the final frame. It has 11 review passages and 27 timed cues including the final settle, not a highlight reel repeated to fill the song.
+- **Evidence:** sampled 36 official seek previews across the opening, middle and close and used the [within-shot observations](./scene-inventory.md#performer-cue-study) for the fist and pointing sequences. Compared the rendered audience with reference images at 6, 18, 54, 64, 72, 76, 114, 126 and 142 s. Section assignment, the frames between observations, and the final settle are authored, not recovered from the video.
+- **Clock:** the [beat study](./beat-study.md) supports a working 111.25 BPM pulse with half-time movement. The score starts its clock at zero; that is not a certified downbeat. The pump's local phase is an adjustable rehearsal choice, not a tempo change.
+- **Playback limits:** the real YouTube embed advanced with the score in an early passage and supported paused comparison at 6.0 and 18.3 s here. The provider later returned player error 5 on a longer playback attempt. Later visual checks used same-time **watch-page previews**, not a claim of uninterrupted streaming. A separate original, finite test input exercises the actual HTML video transport, seek, loop and end behavior without relying on YouTube. No performance frames or audio are checked in.
+
+## Side-by-side findings
+
+| Watch point | Where the score reads | Where it fails / control to review |
+| --- | --- | --- |
+| [0:06](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=6s), hands over mouth | Quiet hands can be isolated to part of one row while other people move. | Even a two-hand face pose reads mostly as elbows from behind. Eyes, smile and a singled-out subject dominate the original. |
+| [0:18](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=18s), bent-elbow rail pulse | A fist extends then retracts over a fixed-length forearm; neighbors don't all pump. | The original is seen along the barrier. A local phase adjustment improves the stroke near 18 s, not the alignment of the whole song. |
+| [0:54](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=54s) to [1:04](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=64s), invitation and rail cut | Leftover high hands can coexist with a listening pocket. The separate right-section release starts after the point, rather than on every edit. | The performer is not drawn. Right is a staging choice; the cut gives no measured section size or person-by-person latency. |
+| [1:12](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=72s) to [1:16](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=76s), palms then low hands | The skyline rises and settles. The quiet cue can already be entering as the claps leave. | A chest-level phone stays held in the original; lowering every hand to a rest/quiet pose is not the same. High palms do not prove overhead clap contact on this shot. |
+| [1:54](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=114s), linked friends | Low energy against the previous center answer is readable. | A shared weight shift doesn't communicate **who is touching whom**. Individual wrist targets cannot maintain a grip on a moving neighbor. |
+| [2:06](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=126s) and [2:22](https://www.youtube.com/watch?v=Tdpn-RTOT7c&t=142s), broken skyline to last lift | A center accent grows into a broader response; different hand heights survive the overlap. | The source cuts close enough for a single arm to block a face. A wide rear composition can match gross energy, not that framing. At the final cut back to the singer, the scored bodies return to neutral so the loop joins cleanly. |
+
+**Changes made during the comparison.** The first mix let a lower-body groove pull both wrists toward rest. At 72 s, **0 of 146** synthetic spectators cleared head-center + 5 cm with a hand. After assigning independent wrist and body channels, **71 of 146** did with the same cast and cue sheet. That is a diagnostic of the renderer, *not* a target count taken from the film. Row masks, a quiet two-hand pose and a local gesture-phase trim also came out of the rail comparison.
+
+## Rewire it for another concert
+
+1. Choose a permitted browser-playable file, direct HTTPS media URL or individual YouTube link. **Make a starter score** fits a vocabulary exercise to that video's duration; its example tempo is deliberately **not detected**. **Keep this score** is for the same edit or an expressly manual comparison. Mismatched lengths play only their common span.
+2. Under **Rewire the score**, use **Start empty draft** to keep just duration, seed and timing. Spot a gesture at the playhead, set its length, section, fade-in and fade-out, and **Apply & preview here**. Or import/edit JSON, then download the active score. Invalid edits leave the current take intact. Another tab can run the downloaded score against the same source; local media must be selected again.
+3. Use the **Comparison log** to mark a match, partial match or missing control at the exact score time. Download the notes before leaving. The score, notes and media stay separate; the notes include the chosen source label, not a video upload.
+
+| Score field | Meaning |
+| --- | --- |
+| `version`, `title`, `duration`, `seed`, optional `reference` | Version 1; duration is seconds from the edit's start. The same seed preserves the cast. The optional URL is only contacted on explicit load. |
+| `tempo[]` | Sorted `{at, bpm, beat?}` segments beginning at zero. A new BPM inherits the previous beat at the boundary. `beat` explicitly re-anchors the count; put deliberate discontinuities in quiet passages. `bpm: null` holds the musical phase while time-based fades continue. |
+| `chapters[]` | Sorted `{at, title, observe?, compare?, limit?, view?, center?}` beginning at zero. A chapter ends at the next chapter or the end of the score. Rear rail, wide and raised floor are 2D framings, not a 3D shot reconstruction. |
+| `cues[]` | Start-sorted `{start, end, action}` items; overlaps are intentional. Positive `fadeIn`/`fadeOut` in seconds must fit inside the clip. `strength` controls amplitude; `share` controls the deterministic eligible fraction. `section` is all/left/center/right; optional `row` is 0–3 from stage rail to rear. |
+| Timing and actions | `rate` multiplies the beat for one cue, e.g. 0.5 for half-time. Optional `phase` advances a rhythmic gesture by 0–1 of its local beat without shifting the cue envelope. `call` arms a section; `release` consumes it once. `settle` clears open calls and eases prior cues out across its fade-in interval. Ordinary per-item fade-outs do not stop other items. |
+| Options | Performer cues use the [existing motion controls](./README.md#performer-cues), including follow target/direction. `wave` takes `beatsPerCrossing`, `chant` takes `from`, `release` takes `preset`, and `quiet` takes `hands: "chest"` or `"face"`. The separate **control reel** uses the entire vocabulary, including spin only as a brief diagnostic. |
+
+Intervals are start-inclusive/end-exclusive. Each sample is a function of **score + seed + current position**: seeking does not fire old cues. Active layers ease in and out with small per-person offsets; wrists, heading and body channels mix before the two-link arm solve. Idle breathing has the same phase at the first and last frame. A passage loop is an editing cut at its selected boundaries; the complete reference score has an intentionally eased loop seam.
+
+**Next review:** first validate occupied hands, paired shoulder contact, and phase/onset against a permitted exact edit. Only after the 2D comparison is accepted, run this same score/seed/clock against a 3D venue and authored camera positions. Neither a pixel score nor successful playback proves a human judged the motion accurate.
