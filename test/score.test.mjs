@@ -146,3 +146,15 @@ test('only explicit HTTPS media or recognized individual YouTube URLs become ext
     assert.throws(() => parseReference(url));
   }
 });
+
+test('score notes round-trip at edit-relative times without changing playback or accepting out-of-range marks', () => {
+  const raw = scene([{ start: 2, end: 5, action: 'fist-pump' }]);
+  const notes = [{ at: 2.701, text: 'Start lifting here', rating: 'Partial match' }, { at: 12, text: 'End of edit' }];
+  const annotated = compileScore(JSON.parse(JSON.stringify({ ...raw, notes })));
+  assert.deepEqual(annotated.notes, notes);
+  assert.deepEqual(scoreFrame(annotated, 2.701), scoreFrame(compileScore(raw), 2.701));
+  for (const bad of [{ at: -1, text: 'early' }, { at: 12.01, text: 'late' }, { at: 1, text: ' ' },
+    { at: 1, text: 'x'.repeat(401) }, { at: 1, text: 'ok', source: 'not a score field' }]) {
+    assert.throws(() => compileScore({ ...raw, notes: [bad] }), /note/);
+  }
+});

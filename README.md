@@ -16,6 +16,12 @@ Choose **Full screen** under the demo to enlarge the visual. **Show controls** o
 
 **Compare** plays a complete [147.901-second HERÓP score](./docs/scores/herop.json) next to its optional original player, or runs silently with no external requests. Loop the whole concert or a passage, scrub, step by a quarter second, and spot new cues with individual fades. Bring a different video and import or author its JSON score. The [control audit](./score-study.md) records where the match works and where it does not.
 
+**Overlay the crowd on footage:** under **Reference source**, load a permitted local video or direct HTTPS media URL. Choose **Keep this score** first if it is the same edit. In **Display → Overlay on video**, **Crowd only** is checked by default: only the people are composited onto the actual picture, not its letterbox or the staged backdrop. Set layer opacity from 0% (reference alone) to 100%, or uncheck Crowd only to include the stage. **Procedural crowd** isolates the simulation. **Full screen** enlarges the selected composition without starting another player.
+
+The transport stays available in full screen: time, fractional musical beat and BPM, pause and seek. **Show settings** exposes repeat, speed and monitor controls. **Mark note now** captures the playhead before you type. **Tune cue** pins an existing cue: drag the live fade-in fader, tap **Halve fade-in**, or enter exact fades and strength with **Apply live**. Timing edits and saved notes update the active score JSON without restarting playback. Download it to keep the take; the bundled preset isn't overwritten.
+
+The official YouTube player stays unobstructed under its [embedded-player requirements](https://developers.google.com/youtube/terms/required-minimum-functionality#overlays-and-frames). It supports side-by-side comparison, including in full screen. Selecting procedural-only disconnects YouTube at the current position; use a permitted native video for compositing.
+
 This is **not the full v1**. The comparison player follows real media time and supports authored tempo/phase intervals. Automatically sampling a permitted edit once and reviewing the detected beat map remain planned. Live sensing is outside the design. The 500-figure performance target and five-viewer readability review are acceptance targets, not published results.
 
 ## Run locally
@@ -124,6 +130,7 @@ function sampleCast(beat) {
 ## Method, evidence and status
 
 - [Approved concept](./concept-idea.md), [specification](./SPECIFICATION.md), [implementation plan](./PLAN.md) and [working backlog](./BACKLOG.md).
+- [Remote producer and receiver concept](./design/remote-player/concept-idea.md) (draft, not implemented): touch pads, join-code pairing, a lightweight receiver SDK, protocol comparisons and ranked alternatives.
 - [Shot inventory](./scene-inventory.md) and [beat measurements](./beat-study.md): observations are separate from animation choices. Reference media are linked, not copied. The [research files](./research/) are not published as part of the site.
 - [Full-edit score study and format](./score-study.md). To drive a transparent host canvas, copy the crowd modules and a JSON score, call `compileScore(raw)` once, and create `draw = scoreView(canvas, score.seed)`. The host supplies `draw(scoreFrame(score, media.currentTime))` when rendering or seeking. Import the compiler/sampler from [score.js](./docs/crowd/score.js) and the renderer from [score-view.js](./docs/crowd/score-view.js). No comparison UI or third-party player is needed by the host.
 - `npm run effort` reports actual elapsed work by milestone and the project total. Any time beyond the original 50%-buffered allowance is reported separately. See the [time convention](./PLAN.md#10-rough-effort-and-schedule).

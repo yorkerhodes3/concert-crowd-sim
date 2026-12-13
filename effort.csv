@@ -12,3 +12,5 @@ M3,2026-12-13T03:06:37Z,2026-12-13T03:07:20Z,Performer choreography release pref
 M3,2026-12-13T03:37:48Z,2026-12-13T03:39:15Z,Full-edit reference read-through and choice of reproducible HEROP comparison landmarks
 M2,2026-12-13T03:39:15Z,2026-12-13T04:21:58Z,Seekable authored score and gesture mixing - comparison player and reference transport - side-by-side evaluation and regression checks
 M2,2026-12-13T18:24:46Z,2026-12-13T18:29:50Z,Comparison room release preflight - reproduce and fix native EOF race - verify full-edit and passage loops
+M2,2026-12-13T18:58:09Z,2026-12-13T19:29:50Z,Video compositor and live fullscreen score desk - remote receiver concept in parallel - pixel and transport verification
+M2,2026-12-13T19:35:24Z,2026-12-13T19:36:27Z,Overlay and fullscreen desk release preflight - staged design and player checks - unit and browser verification

@@ -2,6 +2,7 @@ import { mountCrowd } from './crowd/overlay.js';
 import { getPreset } from './crowd/presets.js';
 import { motions } from './crowd/choreography.js';
 import { middleZ } from './crowd/rig.js';
+import { connectFullscreen } from './fullscreen.js';
 
 const byId = id => document.getElementById(id);
 const exhibits = [
@@ -22,47 +23,18 @@ function advance() {
 byId('next').addEventListener('click', () => { advance(); outcome('Exhibit advanced. No crowd cue was sent.'); });
 
 function connectStageView() {
-  const stageView = byId('main'), toggle = byId('fullscreen'), tools = byId('toggle-desk');
-  const desk = byId('desk'), status = byId('screen-status');
-  let expanded = false, previousScroll = 0;
+  const tools = byId('toggle-desk'), desk = byId('desk');
   function showDesk(show) {
     desk.hidden = !show;
     tools.setAttribute('aria-expanded', String(show));
     tools.textContent = show ? 'Hide controls' : 'Show controls';
   }
-  function setView(open, notice = '') {
-    expanded = open;
+  tools.addEventListener('click', () => showDesk(desk.hidden));
+  connectFullscreen(byId('main'), byId('fullscreen'), open => {
     document.body.classList.toggle('stage-view', open);
-    toggle.textContent = open ? 'Exit full screen' : 'Full screen';
     tools.hidden = !open;
     showDesk(!open);
-    status.textContent = notice;
-    if (!open) window.scrollTo(0, previousScroll);
-    toggle.focus({ preventScroll: true });
-  }
-  tools.addEventListener('click', () => showDesk(desk.hidden));
-  document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement === stageView) setView(true);
-    else if (expanded) setView(false);
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && expanded && !document.fullscreenElement) setView(false);
-  });
-  toggle.addEventListener('click', async () => {
-    if (expanded) {
-      if (!document.fullscreenElement) { setView(false); return; }
-      try { await document.exitFullscreen(); }
-      catch (error) { status.textContent = `Could not exit full screen: ${error.message}. Use the browser's exit control.`; }
-      return;
-    }
-    previousScroll = window.scrollY;
-    if (document.fullscreenEnabled && stageView.requestFullscreen) {
-      try { await stageView.requestFullscreen(); return; }
-      catch (error) { console.warn('Browser declined full screen:', error); }
-    }
-    setView(true, 'Browser full screen is unavailable. The visual fills this tab instead.');
-  });
-  toggle.hidden = false;
+  }, message => { byId('screen-status').textContent = message; });
 }
 
 connectStageView();

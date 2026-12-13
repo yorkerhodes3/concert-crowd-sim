@@ -1,11 +1,13 @@
 import { compileScore, scoreActions, scoreFrame, starterScore } from '../crowd/score.js';
 import { scoreView } from '../crowd/score-view.js';
 import { parseReference, referencePlayer } from './reference.js';
+import { connectPresentation } from './presentation.js';
+import { connectLiveDesk } from './live-desk.js';
 
 const el = id => document.getElementById(id);
 const clock = seconds => `${Math.floor(seconds / 60)}:${(Math.floor(seconds * 10) % 600 / 10).toFixed(1).padStart(4, '0')}`;
 const viewNames = { rail: 'Rail close', wide: 'Rear wide', floor: 'Raised floor' };
-const log = [];
+let presentation, liveDesk, appliedJSON;
 let original, score, rawScore, draw, position = 0, rate = 1, silent = false, anchorTime = 0, anchorPosition = 0;
 let media = null, source = null, generation = 0, pairing = null, seekRequest = null, endHandled = false;
 let passage = 0, prevChapter = -1, prevLayers = '', previousPaint = -1, previousUI = -1, dirty = true;
@@ -19,17 +21,8 @@ function install(raw, compiled = compileScore(raw)) {
   rawScore = raw; score = compiled; draw = scoreView(el('cast'), score.seed);
   el('score-title').textContent = score.title;
   el('score-meta').textContent = `${score.cues.length} cues · ${score.chapters.length} passages · seed ${score.seed}`;
-  el('editor').value = JSON.stringify(raw, null, 2);
-  const lanes = [], ribbon = el('ribbon'), tones = { all: '#c5b7d4', left: '#efb288', center: '#9abfc2', right: '#e4c474' };
-  ribbon.replaceChildren(...score.cues.map(c => {
-    let lane = lanes.findIndex(end => end <= c.start);
-    if (lane < 0) lane = lanes.length;
-    lanes[lane] = c.end;
-    const bar = document.createElement('i'), span = c.end - c.start;
-    bar.style.cssText = `left:${100*c.start/score.duration}%;width:${100*span/score.duration}%;top:${2+5*Math.min(lane,6)}px;--tone:${tones[c.section]};--attack:${100*c.fadeIn/span}%;--release:${100*(1-c.fadeOut/span)}%`;
-    return bar;
-  }));
-  ribbon.style.height = `${4 + 5 * Math.min(lanes.length, 7)}px`;
+  el('editor').value = appliedJSON = JSON.stringify(raw, null, 2);
+  paintRibbon();
   const index = el('chapters');
   index.replaceChildren(...score.chapters.map(m => {
     const b = document.createElement('button'), t = document.createElement('time');
@@ -41,6 +34,42 @@ function install(raw, compiled = compileScore(raw)) {
   el('connect').disabled = !raw.reference; el('connect').textContent = raw.reference ? 'Load reference player' : 'No linked reference';
   prevChapter = -1; prevLayers = ''; el('layers').replaceChildren(); dirty = true;
   previousPaint = previousUI = -1; passage = 0;
+  liveDesk?.reset();
+}
+
+function paintRibbon() {
+  const lanes = [], ribbon = el('ribbon'), tones = { all: '#c5b7d4', left: '#efb288', center: '#9abfc2', right: '#e4c474' };
+  ribbon.replaceChildren(...score.cues.map(c => {
+    let lane = lanes.findIndex(end => end <= c.start);
+    if (lane < 0) lane = lanes.length;
+    lanes[lane] = c.end;
+    const bar = document.createElement('i'), span = c.end - c.start;
+    bar.style.cssText = `left:${100*c.start/score.duration}%;width:${100*span/score.duration}%;top:${2+5*Math.min(lane,6)}px;--tone:${tones[c.section]}`;
+    updateRibbonFades(bar, c);
+    return bar;
+  }));
+  ribbon.style.height = `${4 + 5 * Math.min(lanes.length, 7)}px`;
+}
+
+function updateRibbonFades(bar, cue) {
+  const span = cue.end - cue.start;
+  bar.style.setProperty('--attack', `${100 * cue.fadeIn / span}%`);
+  bar.style.setProperty('--release', `${100 * (1 - cue.fadeOut / span)}%`);
+}
+
+function commitLive(edit) {
+  if (el('editor').value !== appliedJSON) {
+    throw new Error('You have an unapplied JSON draft. Apply it under Rewire the score or restore the active JSON before editing live.');
+  }
+  const raw = edit(rawScore), compiled = compileScore(raw), json = JSON.stringify(raw, null, 2);
+  if (new Blob([json]).size > 262144) throw new RangeError('Cue sheets must be at most 256 KiB.');
+  // Only fades, strength and annotations changed: keep the clock, loop range, cast and media instance.
+  for (const c of compiled.cues) {
+    const old = score.cues[c.id];
+    if (c.fadeIn !== old.fadeIn || c.fadeOut !== old.fadeOut) updateRibbonFades(el('ribbon').children[c.id], c);
+  }
+  rawScore = raw; score = compiled; el('editor').value = appliedJSON = json;
+  prevLayers = ''; paint(readTime(), true);
 }
 
 function range() {
@@ -74,7 +103,7 @@ function paint(t, force = false) {
   el('seek').setAttribute('aria-valuetext', `${clock(position)} of ${clock(length())}`);
   el('ribbon').style.setProperty('--head', `${100*position/score.duration}%`);
   el('beat-readout').textContent = frame.bpm === null ? 'Unmetered · phase held' :
-    `${frame.bpm} BPM · beat ${Math.floor(frame.beat) + 1}`;
+    `${frame.bpm} BPM · beat ${(frame.beat + 1).toFixed(2)}`;
   const view = el('view').value;
   el('view-label').textContent = viewNames[view === 'script' ? m.view : view];
   const [a, b] = range();
@@ -114,6 +143,7 @@ function syncControls() {
   el('reference-badge').textContent = media ? media.state : 'Not connected';
   el('back-step').disabled = el('next-step').disabled = el('play').disabled;
   el('detach').hidden = !media;
+  presentation?.setSource(source?.kind ?? null, Boolean(media?.ready));
 }
 function seek(t, selectPassage = false) {
   t = Math.max(0, Math.min(length(), t));
@@ -234,6 +264,13 @@ function applyJSON(value, previewHere = false) {
   notice(keep ? `Edited score paired with current reference; shared span ${clock(length())}.` : 'Edited score ready.');
 }
 function events() {
+  presentation = connectPresentation(() => disconnect());
+  const saveScore = () => download(rawScore, filename(score.title) + '.json');
+  liveDesk = connectLiveDesk({
+    scoreNow: () => score, frameNow: () => scoreFrame(score, Math.min(length(), readTime())),
+    sourceName: () => source?.label ?? 'score only', commit: commitLive, saveScore,
+    saveLog: notes => download(notes, 'crowd-comparison-notes.json'), jump: t => { pause(); seek(t, true); }, clock,
+  });
   el('play').addEventListener('click', () => { if (running()) pause(); else void play(); });
   el('seek').addEventListener('input', () => seek(Number(el('seek').value), true));
   for (const [id, delta] of [['back-step', -0.25], ['next-step', 0.25]]) {
@@ -278,9 +315,13 @@ function events() {
   });
   el('empty-draft').addEventListener('click', () => {
     el('editor').value = JSON.stringify({ ...rawScore, chapters: [{ at: 0, title: 'Opening' }], cues: [] }, null, 2);
-    el('spot-status').textContent = 'Empty draft with the active duration and tempo. The active score is unchanged.';
+    el('spot-status').textContent = 'Empty cue draft; duration, tempo and notes are retained. The active score is unchanged.';
   });
-  el('save-score').addEventListener('click', () => download(rawScore, filename(score.title) + '.json'));
+  el('save-score').addEventListener('click', saveScore);
+  el('restore-draft').addEventListener('click', () => {
+    el('editor').value = appliedJSON;
+    el('editor-status').textContent = 'Draft replaced with the active JSON. Playback is unchanged.';
+  });
   el('apply').addEventListener('click', () => {
     try { applyJSON(el('editor').value, true); } catch (error) { el('editor-status').textContent = `Not applied: ${message(error)}`; }
   });
@@ -292,18 +333,6 @@ function events() {
     } catch (error) { el('editor-status').textContent = `Not imported: ${message(error)}`; }
     el('score-file').value = '';
   });
-  el('add-note').addEventListener('click', () => {
-    const comment = el('comment').value.trim();
-    if (!comment) { el('note-status').textContent = 'Describe an observable difference or match first.'; el('comment').focus(); return; }
-    const f = scoreFrame(score, position);
-    const note = { score: score.title, reference: source?.label ?? 'score only', seconds: Number(position.toFixed(3)),
-      passage: f.chapter.title, actions: f.layers.map(l => l.cue.action), rating: el('rating').value, comment };
-    log.push(note); const li = document.createElement('li');
-    li.textContent = `${clock(position)} · ${note.passage} · ${note.rating}: ${comment}`;
-    el('notes').append(li); el('comment').value = ''; el('save-notes').disabled = false;
-    el('note-status').textContent = 'Observation marked in this tab.';
-  });
-  el('save-notes').addEventListener('click', () => download(log, 'crowd-comparison-notes.json'));
   new ResizeObserver(() => { dirty = true; }).observe(el('cast'));
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) pause(); });
 }

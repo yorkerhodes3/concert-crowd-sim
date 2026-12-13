@@ -49,7 +49,7 @@ const segmentBeat = (segment, time) => segment.beat + (time - segment.at) * (seg
 
 /** JSON is data only. Times/fades are seconds in the reference edit; beats are derived once from its tempo map. */
 export function compileScore(raw) {
-  object(raw, 'score', ['version', 'title', 'duration', 'seed', 'reference', 'tempo', 'chapters', 'cues']);
+  object(raw, 'score', ['version', 'title', 'duration', 'seed', 'reference', 'tempo', 'chapters', 'cues', 'notes']);
   requireValue(raw.version === 1, 'Expected score version 1');
   const duration = number(raw.duration, 'duration', 0);
   requireValue(duration > 0, 'Duration must be positive');
@@ -118,7 +118,15 @@ export function compileScore(raw) {
     cues.push({ id, start, end, action, section, row: c.row, strength, share, rate, phase, fadeIn, fadeOut,
       group, recipe, startBeat, hands: options.hands });
   }
-  return { title: raw.title, seed: raw.seed, duration, tempo, chapters, cues };
+  const notes = items(raw.notes === undefined ? [] : raw.notes, 'notes', 0, 512).map((n, i) => {
+    const where = `note ${i + 1}`;
+    object(n, where, ['at', 'text', 'rating']);
+    number(n.at, `${where} position`, 0, duration);
+    requireValue(text(n.text, `${where} text`).length <= 400, `${where}: use at most 400 characters`);
+    if (n.rating !== undefined) text(n.rating, `${where} rating`);
+    return { ...n };
+  });
+  return { title: raw.title, seed: raw.seed, duration, tempo, chapters, cues, notes };
 }
 
 function envelope(cue, t, offset = 0) {
