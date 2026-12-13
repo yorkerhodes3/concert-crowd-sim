@@ -54,6 +54,8 @@ The [concept](./concept-idea.md#reviewer-sign-off), [specification](./SPECIFICAT
 | T-020 | M3: Owner-requested side-to-side chant | FR-07, FR-08 | [Cue checks](./test/cues.test.mjs): either side can lead; only one chants at a time, the other answers after four beats, and the center doesn't join. |
 | T-021 | M3: Vary hand gestures and slow the wave's return | FR-07 | [Cue checks](./test/cues.test.mjs): neighbors differ in reach, hands and reaction delay; fewer join the slower return. Changing pace preserves their current lifts. |
 | T-022 | M3: Enlarge the rehearsal without resetting it | FR-08, FR-09 | [Browser checks](./tools/check-browser.mjs): native full screen and expanded-tab fallback enlarge the crowd and keep the same paused wave, controls and exhibit through exit. |
+| T-023 | M3: Eight performer-cued movements, including live direction and two kinds of gathering | FR-05, FR-07 | [Performer cue study](./scene-inventory.md#performer-cue-study) separates within-shot motion from edited associations and authored extensions. [Choreography checks](./test/choreography.test.mjs) exercise articulated limbs, beat variation, moving targets, and local floor travel. |
+| T-024 | M3: Project the same stage-space poses from rear and raised floor views | FR-08 | [Browser checks](./tools/check-browser.mjs) switch cameras on a frozen gathering and recover the same pose. The [3D rig example](./README.md#using-the-eight-poses-in-a-3d-scene) uses metre-scale coordinates without the demo renderer. |
 
 ## Bugs
 

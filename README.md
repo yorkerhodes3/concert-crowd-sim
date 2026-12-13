@@ -10,6 +10,8 @@ The static Pages demo and reusable browser module ship three original, silent pr
 
 Two **crowd-to-crowd cues** work with any preset and do not advance the exhibit. **Start wave** sends a crest from left to right. One neighbor throws both hands up, another raises one elbow, and a third misses the return. **Outbound wave pace** sets the speed going out; the crest comes back more slowly, with a loose pickup at the rail. **Settle crowd** stops it. **Start chant** lets the selected lead side turn toward the other and chant “Hey! Hey!” in gesture and caption. After four beats the other side answers “Ho! Ho!” for four beats, then both settle. It is playful and silent.
 
+Under **Performer choreography**, choose a movement and press **Cue movement**. Try **Overhead claps** from behind, then switch to **Raised / three-quarter floor** during a dance gather: the same people move in both views. The [performer cue study](./scene-inventory.md#performer-cue-study) records what is visible between frames, where the editor cuts, and which of the eight motions are original extensions.
+
 Choose **Full screen** under the demo to enlarge the visual. **Show controls** opens the same rehearsal desk without restarting the cue. Use **Exit full screen** or Escape to return. Where browser full screen is unavailable, the demo can still fill the tab.
 
 This is the first rehearsal, **not the full v1**. Sampling a permitted edit once, reviewing and saving a multi-interval beat map, and following a real song transport are specified but not yet implemented. Live audio sensing is outside the design. The 500-figure performance target and five-viewer readability review are acceptance targets, not published results.
@@ -67,6 +69,53 @@ Copy [docs/crowd/](./docs/crowd/) and the [MIT notice](./LICENSE) into the publi
 `cue('settle')` cancels a call or ends the response. `cue('release')` returns `false` if no call is open. `setPreset('catch-the-beat')` or `setPreset('the-entrance')` starts a new rehearsal with the same cast. `dispose()` removes the overlay and its listeners when the host removes the scene. The host owns the disclosure and viewer controls; ordinary navigation need not send any crowd event.
 
 Wave and chant need no prior call. Both start on the next beat boundary of the preset clock. `beatsPerCrossing` accepts **2–16 beats for the outbound leg** (default 4). The return travels in 1.5 times as many beats, apart from the turn and individual reaction delays. Send `crowd.cue('wave', { beatsPerCrossing: 8 })` mid-wave to slow the same pass without changing who joined it or snapping their hands to new positions. `crowd.wavePace` is `null` when no wave is queued or running. The chant accepts `left` (default) or `right`; the center never leads. Starting either cue replaces the current exchange, and `cue('call')`, `cue('settle')` or a preset change clears it. Viewer pause/hide affects only the drawing, not the clock.
+
+### Performer cues
+
+These are independent host actions, not videos or a playlist. They start on the next beat, repeat until replaced, and `crowd.cue('settle')` eases an active movement home over one beat. Ordinary navigation never starts one.
+
+| Send to `crowd.cue()` | What to watch |
+| --- | --- |
+| `'hands-sway'` | Hands stay high and sweep together over four beats; the neighboring wrists lag and reach by different amounts. |
+| `'fist-pump'` | A closed fist drives out and retracts through a bent elbow. Upper-arm and forearm lengths belong to the person, not the frame. |
+| `'jump'` | A dip, airborne arc, and landing. Some jump on alternate beats; heights and takeoff times differ. |
+| `'spin'` | Only a seeded subset turns in each four-beat phrase, pivoting a full circle in either direction. |
+| `'overhead-clap'` | Two open palms meet above the crown, then separate; each person keeps a small offset from the beat. |
+| `'follow'` | With no options, a leader crosses the stage. Send a moving target or a directional arm cue as below. |
+| `'dance-gather'` | Pockets draw inward on the floor, then expand back toward their starting places on an eight-beat cycle. |
+| `'look-gather'` | Nearby people orient to a point of interest, then some take a bounded step toward it and hold. Distant people stay put. This is attention choreography, not a crowd-safety model. |
+
+```js
+crowd.cue('follow', { target: { x: -7, z: 2.5 } }); // Performer at a stage mark, in metres
+crowd.cue('follow', { target: { x: 4, z: 2.5 } });  // Same run, new mark
+crowd.cue('follow', { direction: -1 });              // Mirror a leftward sweep (-1 to +1)
+crowd.cue('look-gather', { target: { x: 3, z: -1.8 } }); // A point within the audience
+crowd.setCamera('floor');                            // 'rear' to switch back
+```
+
+In the rehearsal desk use the **Leader signal** selector and **Host target** slider for the same controls. Changing a live target doesn't restart the phrase. The gold guide is rehearsal-only by default; pass `showFocus: true` to opt in on another host.
+
+### Using the eight poses in a 3D scene
+
+The [motion sampler](./docs/crowd/choreography.js) has no DOM, canvas, audio or renderer dependency. The two demo views project the same sampled pose. A scene such as [the Meridian Assembly](https://github.com/yorkerhodes3/earth-titans/blob/8daf5d10ad068377ab305ecca97576983024e4f9/docs/crowd.js) can likewise use a ground position and heading, then pose the articulated limbs:
+
+```js
+import { applyCue, cueAt, makeAudience, pose, resting } from './crowd/model.js';
+import { getPreset } from './crowd/presets.js';
+import { stagePoint } from './crowd/rig.js';
+
+const cast = makeAudience(41), scene = getPreset('your-turn');
+let run = applyCue(resting, 'overhead-clap', 0);
+function sampleCast(beat) {
+  const frame = cueAt(run.group, beat);
+  return cast.map(person => {
+    const rig = pose(person, scene, run, beat, frame).spatial;
+    return { id: person.id, rig, worldHands: rig && rig.hands.map(hand => stagePoint(rig, hand)) };
+  });
+}
+```
+
+`beat` is a host clock position in beats, not a render-frame count. For these eight active cues, `rig.root` is the feet origin `[x,y,z]` in metres: +X is right in the rear view, +Y up, +Z toward the performer. `heading` is yaw in radians from +Z toward +X. Hip, head and paired shoulders/elbows/hands are **body-local metre coordinates**; indices 0/1 are left/right. `fists` selects the hand shape. Translate and rotate once, or use `stagePoint` for world joints. Jumping moves root Y; gathering moves root X/Z. Outside these cues `spatial` is `null`: keep the host's normal idle/legacy pose. This is a portable input for a 3D renderer, not a modification of Earth Titans or a venue simulator.
 
 ## Method, evidence and status
 

@@ -1,18 +1,11 @@
 // SPDX-License-Identifier: MIT
 import { getPreset } from './presets.js';
-import { applyCue, makeAudience, pose, resting } from './model.js';
-import { groupAt } from './group-cues.js';
+import { applyCue, cueAt, makeAudience, pose, resting } from './model.js';
+import { drawFocus, drawRig, ellipse, place } from './spatial-view.js';
 
 const coats = ['#232031', '#313044', '#352630', '#192532'];
 const heads = ['#ab795f', '#785044', '#b98965', '#624039'];
 const hair = ['#34242c', '#51342d', '#91644b', '#1d1b28'];
-
-function ellipse(ctx, x, y, rx, ry, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
 
 function arm(ctx, side, elbowX, elbowY, handX, handY, shirt, skin) {
   ctx.lineCap = 'round';
@@ -31,15 +24,19 @@ function waveArm(ctx, side, lift, phase, shirt, skin) {
     side * (0.35 + (0.03 + 0.64 * spread) * lift), -0.15 - (1.36 - 0.23 * spread) * lift, shirt, skin);
 }
 
-function figure(ctx, person, p, w, h, band) {
-  const depth = person.row / 3;
-  const unit = band * (0.22 + 0.25 * depth) * person.build;
-  const base = h + band * (-0.33 + 0.47 * depth + Math.sin(person.phase) * 0.04);
+function figure(ctx, person, p, site, fullBody) {
+  const unit = site.unit * person.build;
   ctx.save();
-  ctx.translate(w * person.x, base - unit * (p.jump + p.bob));
+  ctx.translate(site.x, site.base - unit * (p.jump + p.bob));
   ctx.scale(unit, unit);
   ctx.rotate(p.lean);
   const shirt = coats[person.shade], skin = heads[person.shade], side = person.hand;
+  if (fullBody) {
+    ctx.strokeStyle = shirt; ctx.lineWidth = 0.14; ctx.lineCap = 'round';
+    for (const foot of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(foot * 0.15, 0.26); ctx.lineTo(foot * 0.18, 0.90); ctx.stroke();
+    }
+  }
   if (p.gesture === 'wave') {
     waveArm(ctx, -1, p.leftLift, person.phase, shirt, skin);
     waveArm(ctx, 1, p.rightLift, person.phase, shirt, skin);
@@ -90,11 +87,11 @@ function chantCaption(ctx, group, w, h) {
 }
 
 /** Mount on a positioned host. No media, document-wide styles or event bindings are installed. */
-export function mountCrowd(host, { preset = 'your-turn', seed = 41 } = {}) {
+export function mountCrowd(host, { preset = 'your-turn', seed = 41, showFocus = false } = {}) {
   if (!(host instanceof HTMLElement) || getComputedStyle(host).position === 'static') {
     throw new TypeError('mountCrowd needs a positioned HTML container');
   }
-  let recipe = getPreset(preset), state = resting;
+  let recipe = getPreset(preset), state = resting, camera = 'rear';
   const people = makeAudience(seed), canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:absolute;inset:auto 0 0;width:100%;height:30%;pointer-events:none;z-index:2';
@@ -112,10 +109,19 @@ export function mountCrowd(host, { preset = 'your-turn', seed = 41 } = {}) {
     const dpr = Math.min(devicePixelRatio, 2), px = Math.round(w * dpr), py = Math.round(h * dpr);
     if (canvas.width !== px || canvas.height !== py) { canvas.width = px; canvas.height = py; }
     ctx.setTransform(px / w, 0, 0, py / h, 0, 0); ctx.clearRect(0, 0, w, h);
-    const group = groupAt(last.state.group, last.beat);
+    const group = cueAt(last.state.group, last.beat);
     // Scale figures and row spacing together; tall stages enlarge people, not the gaps between rows.
     const band = Math.min(h, (w + 2 * h) * 0.12);
-    for (const person of people) figure(ctx, person, pose(person, last.recipe, last.state, last.beat, group), w, h, band);
+    const figures = people.map(person => {
+      const body = pose(person, last.recipe, last.state, last.beat, group);
+      return { person, body, site: place(body.spatial?.root ?? person.home, person, camera, w, h, band) };
+    });
+    if (camera === 'floor' || group?.kind === 'motion') figures.sort((a, b) => a.site.depth - b.site.depth);
+    for (const { person, body, site } of figures) {
+      if (body.spatial) drawRig(ctx, person, body.spatial, site, camera, coats[person.shade], heads[person.shade], hair[person.look]);
+      else figure(ctx, person, body, site, camera === 'floor');
+    }
+    if (showFocus && group?.focus) drawFocus(ctx, group, camera, w, h, band);
     if (group?.kind === 'chant') chantCaption(ctx, group, w, h);
   }
   function refresh() {
@@ -139,6 +145,7 @@ export function mountCrowd(host, { preset = 'your-turn', seed = 41 } = {}) {
     get paused() { return paused; },
     get visible() { return visible; },
     get wavePace() { return state.group?.kind === 'wave' ? state.group.beatsPerCrossing : null; },
+    get activeMotion() { return state.group?.kind === 'motion' && state.group.stopBeat === null ? state.group.name : null; },
     cue(action, options) {
       const next = applyCue(state, action, beatAt(performance.now()), options), changed = next !== state;
       state = next;
@@ -148,6 +155,10 @@ export function mountCrowd(host, { preset = 'your-turn', seed = 41 } = {}) {
     setPreset(id) {
       recipe = getPreset(id); state = resting; epoch = performance.now();
       last = { state, recipe, beat: 0 }; refresh();
+    },
+    setCamera(view) {
+      if (view !== 'rear' && view !== 'floor') throw new RangeError('Camera must be rear or floor');
+      camera = view; refresh();
     },
     setPaused,
     setVisible(value) { visible = Boolean(value); canvas.hidden = !visible; refresh(); },

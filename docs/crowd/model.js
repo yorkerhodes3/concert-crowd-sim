@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { chantCue, groupAt, groupPose, waveCue } from './group-cues.js';
+import { motions, motionAt, motionCue, motionRig } from './choreography.js';
+import { anatomy } from './rig.js';
 
 export function makeAudience(seed) {
   if (!Number.isSafeInteger(seed)) throw new TypeError('Crowd seed must be an integer');
@@ -14,14 +16,16 @@ export function makeAudience(seed) {
         wavePocket = seed;
       }
       const x = (col + 0.5 + (random() - 0.5) * 0.55) / count;
-      people.push({
+      const person = {
+        id: people.length,
         x, row, section: x < 1 / 3 ? 'left' : x < 2 / 3 ? 'center' : 'right',
         delay: leaderDelay + place * 0.23, watcher: place === 3,
         phase: random() * Math.PI * 2, build: 0.84 + random() * 0.32,
         look: Math.floor(random() * 4), shade: Math.floor(random() * 4),
         hand: random() < 0.5 ? -1 : 1,
         waveSeed: seed, wavePocket,
-      });
+      };
+      people.push(Object.assign(person, anatomy(person)));
     }
   }
   return people;
@@ -43,13 +47,25 @@ export function applyCue(state, action, beat, options = {}) {
     case 'chant':
       return { ...resting, engaged: true, group: chantCue(beat, options.from) };
     case 'settle':
+      if (state.group?.kind === 'motion' && beat >= state.group.startBeat) {
+        if (state.group.stopBeat !== null) return state;
+        return { ...state, group: { ...state.group, stopBeat: beat } };
+      }
       return { ...resting, engaged: state.engaged };
     default:
+      if (Object.hasOwn(motions, action)) {
+        const group = motionCue(state.group, action, beat, options);
+        return group === state.group ? state : { ...resting, engaged: true, group };
+      }
       throw new RangeError(`Unknown crowd cue: ${action}`);
   }
 }
 
-export function pose(person, recipe, state, beat, group = groupAt(state.group, beat)) {
+export function cueAt(group, beat) {
+  return group?.kind === 'motion' ? motionAt(group, beat) : groupAt(group, beat);
+}
+
+export function pose(person, recipe, state, beat, group = cueAt(state.group, beat)) {
   const target = recipe.section === 'all' || recipe.section === person.section;
   const listening = target && state.listening;
   const elapsed = state.releaseBeat === null ? -1 : beat - state.releaseBeat - person.delay;
@@ -57,12 +73,16 @@ export function pose(person, recipe, state, beat, group = groupAt(state.group, b
   const intensity = responds ? Math.min(1, elapsed * 4, (recipe.beats - elapsed) * 1.7) : 0;
   const pulse = (1 - Math.cos(beat * 2 * Math.PI + person.phase * 0.12)) / 2;
   const sway = Math.sin(beat * Math.PI / 2 + person.phase) * (state.engaged ? 0.075 : 0);
-  return groupPose({
+  const body = {
     lean: sway * (listening ? 0.25 : 1) + (listening ? 0.10 * person.hand : 0),
     bob: state.engaged && !listening ? 0.055 * pulse : 0,
     jump: recipe.interaction === 'pump' && person.look === 1 ? intensity * 0.27 * pulse : 0,
     lift: recipe.interaction === 'pump' ? intensity * (0.50 + pulse * 0.50) : intensity,
     listening, quiet: recipe.interaction === 'quiet',
     gesture: null, facing: 0, mouth: 0, leftLift: 0, rightLift: 0,
-  }, person, group);
+    spatial: null,
+  };
+  if (group?.kind !== 'motion') return groupPose(body, person, group);
+  body.spatial = motionRig(person, group);
+  return body;
 }

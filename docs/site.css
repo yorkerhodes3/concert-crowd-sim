@@ -108,6 +108,7 @@ select { display: block; width: 100%; padding: .55rem; min-height: 42px; }
 .group-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem 1.5rem; }
 .group-tools label { font: 600 .85rem/1.5 system-ui, sans-serif; text-transform: none; letter-spacing: normal; margin-bottom: .25rem; }
 .group-tools select { width: auto; max-width: 100%; flex: 1 1 10rem; }
+.group-tools input[type="range"] { width: 100%; height: 36px; accent-color: var(--accent); }
 .group-desk p { margin: .65rem 0 0; font-size: .85rem; color: var(--muted); }
 .readout { font-size: .85rem; margin: .65rem 0 0; padding-left: .2rem; }
 .readout > span { color: var(--accent); margin-right: .6rem; }

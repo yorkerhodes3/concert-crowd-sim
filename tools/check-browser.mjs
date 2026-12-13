@@ -69,6 +69,8 @@ try {
     await page.getByLabel('Chant lead').selectOption('right');
     await page.getByRole('button', { name: 'Start chant' }).click();
     assert.match(await page.locator('#outcome').innerText(), /right calls toward left/);
+    await page.getByLabel('Movement', { exact: true }).selectOption('jump');
+    await page.getByRole('button', { name: 'Cue movement' }).click();
     assert.equal(await canvas.evaluate(c => c.toDataURL()), frozen);
     await page.locator('#pause').click();
     assert.equal(await page.locator('#pause').innerText(), 'Pause crowd');
@@ -211,6 +213,61 @@ async function checkGroupCues(browser, base) {
   await page.clock.fastForward(1000);
   assert.equal(await canvas.evaluate(c => c.toDataURL()), reset, 'Changing an inactive wave pace must not restart it after a preset switch');
   assert.equal(await page.locator('#exhibit-title').innerText(), 'First light');
+  await checkPerformerCues(page, canvas);
   await page.close();
   console.log('Rendered wave crossed, returned more slowly and changed pace; the right-led chant handed off and settled without advancing the exhibit.');
+}
+
+async function checkPerformerCues(page, canvas) {
+  const movement = page.getByLabel('Movement', { exact: true });
+  const cue = page.getByRole('button', { name: 'Cue movement' });
+  const image = () => canvas.evaluate(c => c.toDataURL());
+  const names = ['hands-sway', 'fist-pump', 'jump', 'spin', 'overhead-clap', 'follow', 'dance-gather', 'look-gather'];
+  const frames = new Set();
+  await page.context().setOffline(true);
+  for (const name of names) {
+    await movement.selectOption(name);
+    await cue.click();
+    await page.clock.fastForward(800);
+    const early = await image();
+    await page.clock.fastForward(1350);
+    const later = await image();
+    assert.ok(early !== later, `${name} must move in the foreground`);
+    frames.add(later);
+  }
+  assert.equal(frames.size, names.length, 'the eight cues must not render as the same routine');
+
+  const camera = page.getByLabel('Crowd view');
+  await page.locator('#pause').click();
+  const rear = await image();
+  await camera.selectOption('floor');
+  assert.notEqual(await image(), rear, 'the camera should project the frozen gathering from another angle');
+  await camera.selectOption('rear');
+  assert.equal(await image(), rear, 'returning the camera must preserve the exact frozen pose');
+  await page.locator('#pause').click();
+  await camera.selectOption('floor');
+  await movement.selectOption('follow'); await cue.click();
+  await page.getByLabel('Leader signal').selectOption('mark');
+  const target = page.getByLabel('Host target: left to right');
+  const markerX = () => canvas.evaluate(c => {
+    const pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let total = 0, count = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] === 255 && pixels[i + 1] === 220 && pixels[i + 2] === 150 && pixels[i + 3] > 200) {
+        total += (i / 4) % c.width; count++;
+      }
+    }
+    return count ? total / (count * c.width) : NaN;
+  });
+  await target.focus(); await page.keyboard.press('Home'); await page.clock.fastForward(1000);
+  assert.ok(await markerX() < 0.25, 'the host mark must reach the left of the floor');
+  await page.keyboard.press('End'); await page.clock.fastForward(1000);
+  assert.ok(await markerX() > 0.75, 'the host mark must travel to the right without restarting');
+  await page.getByLabel('Leader signal').selectOption('direction');
+  await target.focus(); await page.keyboard.press('Home'); await page.clock.fastForward(1000);
+  await page.locator('#cancel').click(); await page.clock.fastForward(1000);
+  assert.match(await page.locator('#outcome').innerText(), /Settled/);
+  assert.equal(await page.locator('#exhibit-title').innerText(), 'First light');
+  await page.context().setOffline(false);
+  console.log('Eight performer cues rendered offline; raised/rear view, live leader controls, and independent exhibit verified.');
 }

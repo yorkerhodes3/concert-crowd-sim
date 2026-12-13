@@ -44,7 +44,7 @@ export function groupAt(group, beat) {
 }
 
 // Stateless per-pass draws: seeking, dropping a frame or resizing never rerolls the crowd.
-function passRoll(seed, pass) {
+export function passRoll(seed, pass) {
   let bits = seed ^ Math.imul(pass + 1, 0x9e3779b9);
   bits = Math.imul(bits ^ (bits >>> 16), 0x21f0aaad);
   bits = Math.imul(bits ^ (bits >>> 15), 0x735a2d97);

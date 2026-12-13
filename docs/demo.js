@@ -1,5 +1,7 @@
 import { mountCrowd } from './crowd/overlay.js';
 import { getPreset } from './crowd/presets.js';
+import { motions } from './crowd/choreography.js';
+import { middleZ } from './crowd/rig.js';
 
 const byId = id => document.getElementById(id);
 const exhibits = [
@@ -100,6 +102,32 @@ function connect(crowd) {
     crowd.cue('chant', { from });
     outcome(`Chant: ${from} calls toward ${to}; ${to} answers after four beats.`);
   });
+  const movement = byId('movement'), signal = byId('leader-input'), target = byId('stage-target');
+  for (const [id, motion] of Object.entries(motions)) movement.add(new Option(motion.label, id));
+  function showTargets() {
+    const follow = movement.value === 'follow';
+    byId('movement-hint').textContent = motions[movement.value].hint;
+    byId('leader-tools').hidden = !follow;
+    byId('target-tools').hidden = !(movement.value === 'look-gather' || (follow && signal.value !== 'walk'));
+  }
+  function cueMovement() {
+    const name = movement.value, x = Number(target.value);
+    let options = {};
+    if (name === 'look-gather') options = { target: { x, z: middleZ } };
+    if (name === 'follow' && signal.value === 'mark') options = { target: { x, z: 2.5 } };
+    if (name === 'follow' && signal.value === 'direction') options = { direction: x / 10 };
+    crowd.cue(name, options);
+  }
+  function retarget() { if (crowd.activeMotion === movement.value) cueMovement(); }
+  movement.addEventListener('change', showTargets);
+  signal.addEventListener('change', () => { showTargets(); retarget(); });
+  target.addEventListener('input', retarget);
+  byId('cue-movement').addEventListener('click', () => {
+    cueMovement();
+    outcome(`Performer cue: ${motions[movement.value].label}.`);
+  });
+  byId('camera').addEventListener('change', event => crowd.setCamera(event.target.value));
+  showTargets();
   byId('pause').addEventListener('click', () => { crowd.setPaused(!crowd.paused); viewerControls(); });
   byId('hide').addEventListener('click', () => { crowd.setVisible(!crowd.visible); viewerControls(); });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', viewerControls);
@@ -108,7 +136,7 @@ function connect(crowd) {
 }
 
 try {
-  connect(mountCrowd(byId('stage')));
+  connect(mountCrowd(byId('stage'), { showFocus: true }));
 } catch (error) {
   console.error('Crowd rehearsal could not initialize:', error);
   outcome('Crowd unavailable. The exhibit and Next control still work.');

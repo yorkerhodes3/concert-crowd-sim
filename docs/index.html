@@ -74,6 +74,25 @@
           </div>
           <p>The wave comes back more slowly: some neighbors miss the turn, others join late. Or trade a four-beat chant across the room. <strong>Settle crowd</strong> ends either cue.</p>
         </section>
+        <section class="group-desk" aria-labelledby="movement-title">
+          <h3 class="control-label" id="movement-title">04 / Performer choreography</h3>
+          <div class="group-tools">
+            <div><label for="movement">Movement</label>
+              <div class="buttons"><select id="movement"></select><button type="button" id="cue-movement">Cue movement</button></div>
+            </div>
+            <div><label for="camera">Crowd view</label>
+              <select id="camera"><option value="rear">Rear / over shoulders</option><option value="floor">Raised / three-quarter floor</option></select>
+            </div>
+            <div id="leader-tools" hidden><label for="leader-input">Leader signal</label>
+              <select id="leader-input"><option value="walk">Walk across the stage</option><option value="mark">Track a moving mark</option><option value="direction">Mirror an arm direction</option></select>
+            </div>
+            <div id="target-tools" hidden><label for="stage-target">Host target: left to right</label>
+              <input type="range" id="stage-target" min="-10" max="10" step="0.25" value="0">
+            </div>
+          </div>
+          <p id="movement-hint"></p>
+          <p>Start on the next beat. <strong>Settle crowd</strong> lets people return home.</p>
+        </section>
       </fieldset>
       <p class="readout"><span>Last cue</span> <output id="outcome" role="status">Ready. No call is open.</output></p>
       <noscript><p>The crowd rehearsal needs JavaScript. The <a href="./method.html">method and embedding guide</a> works without it.</p></noscript>
