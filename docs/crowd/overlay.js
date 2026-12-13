@@ -24,21 +24,30 @@ function arm(ctx, side, elbowX, elbowY, handX, handY, shirt, skin) {
   ellipse(ctx, handX, handY, 0.083, 0.105, skin);
 }
 
-function figure(ctx, person, p, w, h) {
+function waveArm(ctx, side, lift, phase, shirt, skin) {
+  if (lift <= 0) return;
+  const spread = (1 + Math.sin(phase + side)) / 2;
+  arm(ctx, side, side * (0.39 + (0.08 + 0.28 * spread) * lift), -0.20 - (0.74 - 0.24 * spread) * lift,
+    side * (0.35 + (0.03 + 0.64 * spread) * lift), -0.15 - (1.36 - 0.23 * spread) * lift, shirt, skin);
+}
+
+function figure(ctx, person, p, w, h, band) {
   const depth = person.row / 3;
-  const unit = Math.min(h * (0.34 + 0.20 * depth), w * (0.021 + 0.024 * depth)) * person.build;
-  const base = h * (0.67 + 0.47 * depth + Math.sin(person.phase) * 0.04);
+  const unit = band * (0.22 + 0.25 * depth) * person.build;
+  const base = h + band * (-0.33 + 0.47 * depth + Math.sin(person.phase) * 0.04);
   ctx.save();
   ctx.translate(w * person.x, base - unit * (p.jump + p.bob));
   ctx.scale(unit, unit);
   ctx.rotate(p.lean);
   const shirt = coats[person.shade], skin = heads[person.shade], side = person.hand;
-  if (p.lift > 0) {
+  if (p.gesture === 'wave') {
+    waveArm(ctx, -1, p.leftLift, person.phase, shirt, skin);
+    waveArm(ctx, 1, p.rightLift, person.phase, shirt, skin);
+  } else if (p.lift > 0) {
     const elbowX = 0.39 + 0.12 * p.lift, elbowY = -0.20 - 0.34 * p.lift;
     const handX = p.quiet ? 0.38 - 0.21 * p.lift : 0.35 + 0.23 * p.lift;
     const handY = -0.15 - (p.quiet ? 0.43 : 1.28) * p.lift;
     arm(ctx, side, side * elbowX, elbowY, side * handX, handY, shirt, skin);
-    if (p.gesture === 'wave') arm(ctx, -side, -side * elbowX, elbowY, -side * handX, handY, shirt, skin);
   }
   ctx.fillStyle = shirt;
   ctx.beginPath();
@@ -104,7 +113,9 @@ export function mountCrowd(host, { preset = 'your-turn', seed = 41 } = {}) {
     if (canvas.width !== px || canvas.height !== py) { canvas.width = px; canvas.height = py; }
     ctx.setTransform(px / w, 0, 0, py / h, 0, 0); ctx.clearRect(0, 0, w, h);
     const group = groupAt(last.state.group, last.beat);
-    for (const person of people) figure(ctx, person, pose(person, last.recipe, last.state, last.beat, group), w, h);
+    // Scale figures and row spacing together; tall stages enlarge people, not the gaps between rows.
+    const band = Math.min(h, (w + 2 * h) * 0.12);
+    for (const person of people) figure(ctx, person, pose(person, last.recipe, last.state, last.beat, group), w, h, band);
     if (group?.kind === 'chant') chantCaption(ctx, group, w, h);
   }
   function refresh() {

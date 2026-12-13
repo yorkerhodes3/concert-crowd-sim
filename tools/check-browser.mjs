@@ -80,6 +80,7 @@ try {
       assert.match(await page.locator('#outcome').innerText(), /No open call/);
     }
     await context.setOffline(false);
+    await checkStageView(page, mobile);
     await page.getByRole('link', { name: 'Method', exact: true }).click();
     await page.locator('#embed').waitFor();
     assert.equal(new URL(page.url()).href, new URL('method.html', base).href);
@@ -118,6 +119,48 @@ try {
   if (consumerDir) await rm(consumerDir, { recursive: true });
 }
 
+async function checkStageView(page, tabFallback) {
+  const stage = page.locator('#stage'), canvas = stage.locator('canvas'), screen = page.locator('#fullscreen');
+  const originalCanvas = await canvas.elementHandle(), originalSize = await stage.boundingBox();
+  const exhibit = await page.locator('#exhibit-title').innerText();
+  await page.locator('#wave').click();
+  await page.getByRole('button', { name: 'Pause crowd' }).click();
+  const crowdHeight = () => canvas.evaluate(c => {
+    const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    const first = data.findIndex((value, i) => i % 4 === 3 && value > 128);
+    return first < 0 ? 0 : (c.height - Math.floor(first / (4 * c.width))) * c.clientHeight / c.height;
+  });
+  const inlineCrowd = await crowdHeight();
+  if (tabFallback) await page.evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }));
+  await screen.focus(); await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Exit full screen' }).waitFor();
+  const size = await stage.boundingBox();
+  assert.ok(size.height > originalSize.height && size.height >= (await page.evaluate(() => innerHeight)) * 0.8);
+  assert.ok(inlineCrowd > 0 && await crowdHeight() > inlineCrowd * 1.15, 'enlarges the crowd, not just its backdrop');
+  assert.equal(await page.evaluate(() => document.fullscreenElement?.id === 'main'), !tabFallback);
+  assert.equal(await page.locator('#desk').isVisible(), false);
+  if (tabFallback) assert.match(await page.locator('#screen-status').innerText(), /fills this tab/);
+  await page.getByRole('button', { name: 'Show controls' }).click();
+  assert.equal(await page.locator('#pause').innerText(), 'Resume crowd');
+  await page.locator('#wave-pace').selectOption('8');
+  assert.match(await page.locator('#outcome').innerText(), /8 beats outward/, 'the active wave survived entry');
+  await page.getByRole('button', { name: 'Hide controls' }).click();
+  if (tabFallback) await page.keyboard.press('Escape');
+  else await screen.click();
+  await page.getByRole('button', { name: 'Full screen', exact: true }).waitFor();
+  assert.equal(await page.locator('#desk').isVisible(), true);
+  assert.equal(await page.locator('#exhibit-title').innerText(), exhibit);
+  assert.equal(await originalCanvas.evaluate(c => c === document.querySelector('#stage canvas')), true);
+  assert.ok(Math.abs((await stage.boundingBox()).height - originalSize.height) < 1);
+  assert.equal(await screen.evaluate(el => el === document.activeElement), true);
+  if (!tabFallback) {
+    await screen.click(); await page.waitForFunction(() => document.fullscreenElement);
+    await page.evaluate(() => document.exitFullscreen()); // Browser-initiated exit, not the page button.
+    await page.getByRole('button', { name: 'Full screen', exact: true }).waitFor();
+  }
+  console.log(`${tabFallback ? 'Full-tab fallback' : 'Native full screen'}: enlarged visual, operable desk, paused wave and return focus verified.`);
+}
+
 async function checkGroupCues(browser, base) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
@@ -145,13 +188,14 @@ async function checkGroupCues(browser, base) {
   }
   await page.locator('#wave-pace').selectOption('2');
   await page.locator('#wave').click();
-  await expectRise(32, 0);
-  await expectRise(468, 1);
-  await expectRise(500, 2);
+  await expectRise(200, 0);
+  await expectRise(500, 1);
+  await expectRise(300, 2);
   await page.locator('#wave-pace').selectOption('4');
-  await expectRise(1000, 1);
+  await expectRise(1460, 2); // Still on the right, no longer a mirror of the outward leg.
+  await expectRise(780, 1);
   await expectRise(1000, 0);
-  await expectRise(2000, 2);
+  await expectRise(2320, 2);
 
   await page.locator('#chant-lead').selectOption('right');
   await page.locator('#chant').click();
@@ -168,5 +212,5 @@ async function checkGroupCues(browser, base) {
   assert.equal(await canvas.evaluate(c => c.toDataURL()), reset, 'Changing an inactive wave pace must not restart it after a preset switch');
   assert.equal(await page.locator('#exhibit-title').innerText(), 'First light');
   await page.close();
-  console.log('Rendered wave crossed, reflected twice and changed pace; the right-led chant handed off and settled without advancing the exhibit.');
+  console.log('Rendered wave crossed, returned more slowly and changed pace; the right-led chant handed off and settled without advancing the exhibit.');
 }

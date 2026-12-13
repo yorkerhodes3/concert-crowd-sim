@@ -52,6 +52,8 @@ The [concept](./concept-idea.md#reviewer-sign-off), [specification](./SPECIFICAT
 | T-004 | M1: Seeded, staggered left-section reply | FR-04, FR-07 | [Cue checks](./test/cues.test.mjs): leaders precede followers, unaddressed spectators and watchers stay quiet, and the reply settles. |
 | T-019 | M3: Owner-requested traveling wave | FR-07, FR-08 | [Cue checks](./test/cues.test.mjs): the crest reflects at both ends, can change pace mid-return without jumping, and leaves watchers out. |
 | T-020 | M3: Owner-requested side-to-side chant | FR-07, FR-08 | [Cue checks](./test/cues.test.mjs): either side can lead; only one chants at a time, the other answers after four beats, and the center doesn't join. |
+| T-021 | M3: Vary hand gestures and slow the wave's return | FR-07 | [Cue checks](./test/cues.test.mjs): neighbors differ in reach, hands and reaction delay; fewer join the slower return. Changing pace preserves their current lifts. |
+| T-022 | M3: Enlarge the rehearsal without resetting it | FR-08, FR-09 | [Browser checks](./tools/check-browser.mjs): native full screen and expanded-tab fallback enlarge the crowd and keep the same paused wave, controls and exhibit through exit. |
 
 ## Bugs
 

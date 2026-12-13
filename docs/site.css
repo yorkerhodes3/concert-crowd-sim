@@ -71,9 +71,23 @@ h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2.4rem, 5vw
   border-color: #b7adbc; color: #fff; background: #282430; }
 .host-action span { margin-left: .5rem; }
 .host-action:hover:enabled { color: white; background: #4a3e52; border-color: white; }
-.caption { min-height: 38px; padding: .45rem 1rem; gap: .8rem; justify-content: space-between; font-size: .76rem; color: #d8d1d6; border-top: 1px solid #47424c; }
+.caption { min-height: 38px; padding: .45rem 1rem; gap: .8rem; flex-wrap: wrap; font-size: .76rem; color: #d8d1d6; border-top: 1px solid #47424c; }
 .caption strong { color: #fff4e8; }
 .caption i { display: inline-block; border-radius: 50%; width: .48rem; height: .48rem; margin-right: .38rem; background: #f6b580; }
+.stage-tools { display: flex; gap: .4rem; margin-left: auto; }
+.stage-tools button { min-height: 36px; padding: .35rem .7rem; font-size: .8rem; color: #fff4e8; background: #282430; border-color: #726977; }
+.stage-tools button:hover:enabled { color: white; background: #4a3e52; }
+#screen-status { margin: 0; padding: .35rem 1rem; color: var(--ink); background: var(--paper); font-size: .82rem; }
+#screen-status:empty { display: none; }
+body.stage-view { overflow: hidden; }
+.stage-view > :not(main), .stage-view .intro, .stage-view .note { display: none; }
+.stage-view #main { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; background: var(--paper); display: flex; flex-direction: column; }
+.stage-view .showcase { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 0; border-radius: 0; }
+.stage-view .stage { flex: 1; min-height: 0; height: auto; }
+.stage-view .orbit { width: clamp(180px, 55vmin, 44rem); }
+.stage-view .stage h2 { font-size: clamp(2.8rem, 11vmin, 8.5rem); }
+.stage-view .caption { flex: none; padding-bottom: max(.45rem, env(safe-area-inset-bottom)); }
+.stage-view .desk { max-height: 46%; overflow: auto; padding: .8rem 1rem; overscroll-behavior: contain; }
 .desk { padding: 1.3rem 0 0; }
 .desk-head { justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
 .desk h2 { font-size: 1.5rem; letter-spacing: -.038em; margin: 0; }

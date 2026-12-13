@@ -38,32 +38,69 @@ test('the same seed keeps the cast while alternate presets change the movement a
   assert.throws(() => getPreset('not-a-preset'), /Unknown crowd preset/);
 });
 
-test('a narrow wave rises and falls in position order, reflecting at both ends at the chosen pace', () => {
-  const scene = getPreset('the-entrance'), lead = makeAudience(41)[0];
-  const positions = [0, 0.25, 0.5, 0.75, 1];
+test('the wave still visits each section in order, but takes longer to travel back', () => {
+  const scene = getPreset('the-entrance'), people = makeAudience(41);
   for (const pace of [2, 4, 8]) {
     const state = applyCue(resting, 'wave', 2.2, { beatsPerCrossing: pace });
-    const tallest = beat => positions.filter(x => {
-      const p = pose({ ...lead, x }, scene, state, beat);
-      return p.gesture === 'wave' && p.lift > 0.95 && p.jump > 0;
-    });
-    assert.deepEqual(tallest(2.99), []);
-    const route = [0, 0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25, 0, 0.25];
-    route.forEach((x, i) => assert.deepEqual(tallest(3 + i * pace / 4), [x]));
-    assert.equal(pose({ ...lead, x: 1, watcher: true }, scene, state, 3 + pace).lift, 0);
-    assert.equal(pose({ ...lead, x: 1 }, scene, state, 3).lift, 0);
+    const peaks = Array.from({ length: 10 }, () => ({ out: 0, back: 0, outAt: 0, backAt: 0 }));
+    assert.ok(people.every(p => pose(p, scene, state, 2.99).lift === 0));
+    for (let tick = 0; tick <= 285; tick++) {
+      const sums = Array(10).fill(0), elapsed = tick / 100;
+      for (const person of people) sums[Math.floor(person.x * 10)] += pose(person, scene, state, 3 + elapsed * pace).lift;
+      const leg = elapsed < 1.35 ? 'out' : 'back';
+      sums.forEach((v, i) => {
+        if (v > peaks[i][leg]) { peaks[i][leg] = v; peaks[i][leg + 'At'] = elapsed * pace; }
+      });
+    }
+    const [left, middle, right] = [peaks[2], peaks[5], peaks[7]];
+    assert.ok(left.outAt < middle.outAt && middle.outAt < right.outAt);
+    assert.ok(right.backAt < middle.backAt && middle.backAt < left.backAt);
+    assert.ok(left.backAt - right.backAt > (right.outAt - left.outAt) * 1.25);
+    assert.ok([left, middle, right].every(p => p.out > 1 && p.back > 1));
+    assert.ok(people.some(p => p.section === 'right' && pose(p, scene, state, 3 + 3.8 * pace).lift > 0));
   }
 });
 
-test('retiming keeps a returning crest in place and preserves its direction', () => {
-  const scene = getPreset('your-turn'), person = makeAudience(41)[0];
+test('neighboring seats vary their hands, height and pickup; fewer notice the rebound', () => {
+  const scene = getPreset('your-turn'), wave = applyCue(resting, 'wave', 0);
+  // Place the probes at one position to distinguish individual reactions from travel time.
+  const people = makeAudience(41).map(p => ({ ...p, x: 0.8 }));
+  function sample(start, end) {
+    return people.map(person => {
+      let left = 0, right = 0, first = null;
+      for (let t = start; t <= end; t += 0.02) {
+        const p = pose(person, scene, wave, t);
+        left = Math.max(left, p.leftLift); right = Math.max(right, p.rightLift);
+        if (p.lift > 0.1 && first === null) first = t;
+      }
+      return { hands: Number(left > 0.1) + 2 * Number(right > 0.1), height: Math.max(left, right), first };
+    });
+  }
+  const out = sample(3, 5.2), back = sample(5.6, 9.2), next = sample(14.2, 16.4);
+  const raised = pass => pass.filter(p => p.hands);
+  const spread = times => Math.max(...times) - Math.min(...times);
+  assert.deepEqual(new Set(back.map(p => p.hands)), new Set([0, 1, 2, 3]));
+  assert.ok(raised(back).length < raised(out).length * 0.9);
+  assert.ok(out.some((p, i) => p.hands && !back[i].hands) && out.some((p, i) => !p.hands && back[i].hands));
+  assert.ok(raised(back).some(p => p.height < 0.7) && raised(back).some(p => p.height > 0.95));
+  assert.ok(spread(raised(back).map(p => p.first)) > spread(raised(out).map(p => p.first)) + 0.2);
+  assert.ok(out.some((p, i) => p.hands !== next[i].hands), 'the next outward pass is a new take');
+  assert.ok(people.every((p, i) => !p.watcher || !(out[i].hands || back[i].hands)));
+  assert.deepEqual(sample(5.6, 9.2), back, 'the same take is stable on replay');
+});
+
+test('retiming a return preserves the cast, both arm heights, and direction of travel', () => {
+  const scene = getPreset('your-turn'), people = makeAudience(41);
   const wave = applyCue(resting, 'wave', 0);
-  const slow = applyCue(wave, 'wave', 5, { beatsPerCrossing: 8 });
-  const height = (state, x, beat) => pose({ ...person, x }, scene, state, beat).lift;
-  assert.equal(height(wave, 0.75, 5), height(slow, 0.75, 5));
-  assert.equal(height(slow, 0.625, 6), 1);
-  assert.equal(height(slow, 0, 11), 1);
-  assert.equal(applyCue(slow, 'wave', 11, { beatsPerCrossing: 8 }), slow);
+  const slow = applyCue(wave, 'wave', 8, { beatsPerCrossing: 8 });
+  assert.ok(people.some(person => pose(person, scene, wave, 8).lift > 0.4));
+  for (const dt of [0, 0.5, 1.25]) {
+    for (const person of people) {
+      const a = pose(person, scene, wave, 8 + dt), b = pose(person, scene, slow, 8 + 2 * dt);
+      assert.equal(a.leftLift, b.leftLift); assert.equal(a.rightLift, b.rightLift);
+    }
+  }
+  assert.equal(applyCue(slow, 'wave', 9, { beatsPerCrossing: 8 }), slow);
   for (const bad of [0, 1, 17, NaN, Infinity, '4']) {
     assert.throws(() => applyCue(wave, 'wave', 5, { beatsPerCrossing: bad }), /pace/);
   }

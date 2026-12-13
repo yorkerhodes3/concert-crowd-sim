@@ -6,10 +6,13 @@ export function makeAudience(seed) {
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
   const people = [];
   for (const [row, count] of [51, 41, 31, 23].entries()) {
-    let leaderDelay;
+    let leaderDelay, wavePocket;
     for (let col = 0; col < count; col++) {
       const place = col % 4;
-      if (place === 0) leaderDelay = random() * 0.18;
+      if (place === 0) {
+        leaderDelay = random() * 0.18;
+        wavePocket = seed;
+      }
       const x = (col + 0.5 + (random() - 0.5) * 0.55) / count;
       people.push({
         x, row, section: x < 1 / 3 ? 'left' : x < 2 / 3 ? 'center' : 'right',
@@ -17,6 +20,7 @@ export function makeAudience(seed) {
         phase: random() * Math.PI * 2, build: 0.84 + random() * 0.32,
         look: Math.floor(random() * 4), shade: Math.floor(random() * 4),
         hand: random() < 0.5 ? -1 : 1,
+        waveSeed: seed, wavePocket,
       });
     }
   }
@@ -59,6 +63,6 @@ export function pose(person, recipe, state, beat, group = groupAt(state.group, b
     jump: recipe.interaction === 'pump' && person.look === 1 ? intensity * 0.27 * pulse : 0,
     lift: recipe.interaction === 'pump' ? intensity * (0.50 + pulse * 0.50) : intensity,
     listening, quiet: recipe.interaction === 'quiet',
-    gesture: null, facing: 0, mouth: 0,
+    gesture: null, facing: 0, mouth: 0, leftLift: 0, rightLift: 0,
   }, person, group);
 }

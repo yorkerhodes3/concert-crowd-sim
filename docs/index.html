@@ -29,9 +29,15 @@
         </div>
         <button id="next" class="host-action" type="button">Next exhibit <span aria-hidden="true">&rarr;</span></button>
       </div>
-      <div class="caption"><strong><i aria-hidden="true"></i>Simulated audience</strong><span>Host page above &middot; transparent crowd below</span></div>
+      <div class="caption"><strong><i aria-hidden="true"></i>Simulated audience</strong><span>Host page above &middot; transparent crowd below</span>
+        <div class="stage-tools">
+          <button type="button" id="toggle-desk" aria-controls="desk" aria-expanded="true" hidden>Show controls</button>
+          <button type="button" id="fullscreen" aria-controls="main" hidden>Full screen</button>
+        </div>
+      </div>
     </section>
-    <section class="desk" aria-labelledby="desk-title">
+    <p id="screen-status" role="status"></p>
+    <section class="desk" id="desk" aria-labelledby="desk-title">
       <div class="desk-head"><div><p class="kicker">Operator controls</p><h2 id="desk-title">Rehearsal desk</h2></div>
         <div class="viewer"><button id="pause" type="button" disabled>Pause crowd</button><button id="hide" type="button" disabled>Hide crowd</button></div>
       </div>
@@ -52,12 +58,12 @@
         <section class="group-desk" aria-labelledby="group-title">
           <h3 class="control-label" id="group-title">03 / Crowd-to-crowd cues</h3>
           <div class="group-tools">
-            <div><label for="wave-pace">Wave pace</label>
+            <div><label for="wave-pace">Outbound wave pace</label>
               <div class="buttons"><select id="wave-pace">
-                <option value="2">Fast · 2 beats per crossing</option>
-                <option value="4" selected>Steady · 4 beats per crossing</option>
-                <option value="8">Slow · 8 beats per crossing</option>
-                <option value="16">Drifting · 16 beats per crossing</option>
+                <option value="2">Fast · 2 beats out</option>
+                <option value="4" selected>Steady · 4 beats out</option>
+                <option value="8">Slow · 8 beats out</option>
+                <option value="16">Drifting · 16 beats out</option>
               </select><button id="wave" type="button">Start wave</button></div>
             </div>
             <div><label for="chant-lead">Chant lead</label>
@@ -66,7 +72,7 @@
               </select><button id="chant" type="button">Start chant</button></div>
             </div>
           </div>
-          <p>Ride the wave out and back, or trade a four-beat chant across the room. These cues leave the exhibit alone; <strong>Settle crowd</strong> ends either one.</p>
+          <p>The wave comes back more slowly: some neighbors miss the turn, others join late. Or trade a four-beat chant across the room. <strong>Settle crowd</strong> ends either cue.</p>
         </section>
       </fieldset>
       <p class="readout"><span>Last cue</span> <output id="outcome" role="status">Ready. No call is open.</output></p>

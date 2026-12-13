@@ -19,6 +19,52 @@ function advance() {
 }
 byId('next').addEventListener('click', () => { advance(); outcome('Exhibit advanced. No crowd cue was sent.'); });
 
+function connectStageView() {
+  const stageView = byId('main'), toggle = byId('fullscreen'), tools = byId('toggle-desk');
+  const desk = byId('desk'), status = byId('screen-status');
+  let expanded = false, previousScroll = 0;
+  function showDesk(show) {
+    desk.hidden = !show;
+    tools.setAttribute('aria-expanded', String(show));
+    tools.textContent = show ? 'Hide controls' : 'Show controls';
+  }
+  function setView(open, notice = '') {
+    expanded = open;
+    document.body.classList.toggle('stage-view', open);
+    toggle.textContent = open ? 'Exit full screen' : 'Full screen';
+    tools.hidden = !open;
+    showDesk(!open);
+    status.textContent = notice;
+    if (!open) window.scrollTo(0, previousScroll);
+    toggle.focus({ preventScroll: true });
+  }
+  tools.addEventListener('click', () => showDesk(desk.hidden));
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement === stageView) setView(true);
+    else if (expanded) setView(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && expanded && !document.fullscreenElement) setView(false);
+  });
+  toggle.addEventListener('click', async () => {
+    if (expanded) {
+      if (!document.fullscreenElement) { setView(false); return; }
+      try { await document.exitFullscreen(); }
+      catch (error) { status.textContent = `Could not exit full screen: ${error.message}. Use the browser's exit control.`; }
+      return;
+    }
+    previousScroll = window.scrollY;
+    if (document.fullscreenEnabled && stageView.requestFullscreen) {
+      try { await stageView.requestFullscreen(); return; }
+      catch (error) { console.warn('Browser declined full screen:', error); }
+    }
+    setView(true, 'Browser full screen is unavailable. The visual fills this tab instead.');
+  });
+  toggle.hidden = false;
+}
+
+connectStageView();
+
 function connect(crowd) {
   const picker = byId('preset');
   const current = () => getPreset(picker.value);
@@ -45,7 +91,7 @@ function connect(crowd) {
   const pace = byId('wave-pace');
   function sendWave() {
     crowd.cue('wave', { beatsPerCrossing: Number(pace.value) });
-    outcome(`Wave: ${pace.value} beats from edge to edge, returning at each end.`);
+    outcome(`Wave: ${pace.value} beats outward; a slower, staggered return.`);
   }
   byId('wave').addEventListener('click', sendWave);
   pace.addEventListener('change', () => { if (crowd.wavePace !== null) sendWave(); });
