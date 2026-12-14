@@ -2,9 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Status | **Draft — awaiting human review** |
+| Status | **Approved by the project owner** |
 | Author | Project owner's brief, drafted with Copilot |
-| Reviewer(s) | Showcase owner and a guest operator (not yet reviewed) |
+| Reviewer(s) | Project owner; guest-operator usability trial remains a pilot check |
 | Created / last updated | 2026-12-13 |
 
 This is a companion to the [approved crowd concept](../../concept-idea.md), not a change to it. Structure: [Project Startup Guide concept template][template].
@@ -96,14 +96,14 @@ No media streaming/upload, mic, system audio capture, live beat detection, audio
 
 ## 9. Open questions
 
-**Phased backlog if humans approve** (not work authorized by this draft):
+**Approved direction; execution order is in the [Crowd Pad backlog](./backlog.md):**
 
 1. **Paper rehearsal:** choose one edit and two pads; compare against the existing desk; assign Stop.
 2. **Loopback SDK:** one preset and two overlapping v1 clips; test hashes, duplicates, unmetered passages and per-lane fades.
 3. **Two devices:** add code pairing, approval, ACK/snapshot and loss UI. Measure direct, forced-relay and blocked paths on home/guest Wi-Fi.
 4. **Pilot:** test exact-edit follow, touch accessibility, hide/dispose and package weight. Prioritize OBS/iframe or MIDI/Link only on demonstrated need.
 
-- [ ] Which host/edit and accessible first two pads should the owner put in the rehearsal?
+- [x] First rehearsal: comparison room, local score clock or a permitted native edit, **Groove** and **Left claps**. No exact HERÓP file is assumed.
 - [ ] Will the venue allow a self-hosted broker/TURN, and who operates it? Is local-only fallback enough there?
 - [ ] Do two independent loops justify the mixer, or do presenters prefer the simpler single-exchange bank?
 
@@ -115,14 +115,7 @@ No media streaming/upload, mic, system audio capture, live beat detection, audio
 
 ## Reviewer sign-off
 
-- [ ] Problem verified independently of the solution
-- [ ] Audience specific
-- [ ] Success criteria measurable
-- [ ] Scope limits meaningful
-- [ ] Risky assumptions identified
-- [ ] Open questions captured
-
-**Verdict:** Pending human review. **Reviewer notes:** —
+**Verdict: approved, 2026-12-13.** The project owner stated “concept is signed off” and authorized the [specification](./specification.md), backlog and implementation to proceed without another approval gate. This is approval of the direction, not evidence that the physical-device, venue-network or usability targets have been met.
 
 [template]: https://github.com/Ethical-Tech-CoLab/project-startup-guide/blob/bebbb08d23ee22c6bf7099a165024c955cb7156b/templates/CONCEPT-IDEA.md
 [sim]: https://github.com/yorkerhodes3/concert-crowd-sim/blob/177239231535e35fbbc5dd8a6edd33d1bcb27506/docs/crowd/score.js

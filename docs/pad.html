@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#191923">
+  <title>Crowd Pad · Concert Crowd Sim</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./site.css"><link rel="stylesheet" href="./pad/pad.css">
+  <script type="module" src="./pad/producer.js"></script>
+</head>
+<body>
+  <main class="wrap pad-room">
+    <p class="kicker">Concert Crowd Sim / Touch producer</p><h1>Crowd Pad.</h1>
+    <p>Play the audience. The receiver plays the song.</p>
+    <form id="pair-form"><fieldset id="join-fields">
+      <label for="broker">Trusted signaling service</label><input id="broker" type="url" required placeholder="https://your-broker.example">
+      <label for="code">Receiver's invitation code</label>
+      <div class="buttons"><input id="code" maxlength="8" size="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <button id="join" class="primary" type="submit" disabled>Join receiver</button></div>
+    </fieldset></form>
+    <p id="status" role="status">Loading the local gesture bank.</p><strong id="words"></strong>
+    <div class="pad-tools"><label>Launch grid<select id="grid"><option value="nextBeat">Next beat</option><option value="now">Now</option></select></label>
+      <button id="stop" type="button" disabled>Stop pads</button><button id="leave" type="button" hidden>Disconnect</button></div>
+    <p class="pad-clock"><output id="meter" aria-live="off">No receiver clock</output> <span id="route"></span></p>
+    <section id="bank" aria-label="Eight live crowd pads"></section>
+    <p class="helper">Tap to latch a loop; tap again to fade it out. Gain adjusts just that lane. Stop pads clears all remote gestures, never the film.</p>
+    <footer class="foot"><a href="./compare.html#remote-pad">Open a receiver</a><a href="./method.html#crowd-pad">Pairing guide</a></footer>
+  </main>
+</body>
+</html>

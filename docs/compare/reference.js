@@ -31,10 +31,10 @@ function youtubeApi() {
 }
 
 /** Mount only after an explicit user choice. Never access media pixels, samples or the microphone. */
-export function referencePlayer(host, source, notify, start = 0) {
+export function referencePlayer(host, source, notify, start = 0, onExternalSeek) {
   let state = 'loading', ready = false, disposed = false, player, video, blob, timer;
   const isYT = source.kind === 'youtube';
-  let started = false, cuedTime = start, playTimer;
+  let started = false, cuedTime = start, playTimer, commandedSeek = null;
   function report(next, message = '') {
     if (disposed || (state === 'error' && next !== 'error')) return;
     if (next === 'playing' || next === 'error') clearTimeout(playTimer);
@@ -64,7 +64,7 @@ export function referencePlayer(host, source, notify, start = 0) {
     pause() { if (ready) { if (isYT) player.pauseVideo(); else video.pause(); } },
     seek(seconds) {
       if (!ready) return;
-      if (!isYT) video.currentTime = seconds;
+      if (!isYT) { commandedSeek = seconds; video.currentTime = seconds; }
       else if (started) player.seekTo(seconds, true);
       else if (seconds !== cuedTime) {
         cuedTime = seconds; player.cueVideoById({ videoId: source.id, startSeconds: seconds });
@@ -95,6 +95,10 @@ export function referencePlayer(host, source, notify, start = 0) {
     for (const [event, next] of Object.entries({ playing: 'playing', pause: 'paused', ended: 'ended', waiting: 'buffering' })) {
       video.addEventListener(event, () => { if (ready) report(next); });
     }
+    video.addEventListener('seeking', () => {
+      if (!disposed && ready && (commandedSeek === null || Math.abs(commandedSeek - video.currentTime) > 0.1)) onExternalSeek?.();
+      commandedSeek = null;
+    });
     video.addEventListener('seeked', () => { if (ready) report(video.ended ? 'ended' : video.paused ? 'paused' : 'playing'); });
     video.addEventListener('error', () => fail(`Video unavailable or unsupported by this browser (media error ${video.error?.code ?? '?'}). Try another source.`));
     if (source.kind === 'file') blob = URL.createObjectURL(source.file);

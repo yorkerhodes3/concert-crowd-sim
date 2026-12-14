@@ -7,7 +7,7 @@ import { connectLiveDesk } from './live-desk.js';
 const el = id => document.getElementById(id);
 const clock = seconds => `${Math.floor(seconds / 60)}:${(Math.floor(seconds * 10) % 600 / 10).toFixed(1).padStart(4, '0')}`;
 const viewNames = { rail: 'Rail close', wide: 'Rear wide', floor: 'Raised floor' };
-let presentation, liveDesk, appliedJSON;
+let presentation, liveDesk, appliedJSON, pad;
 let original, score, rawScore, draw, position = 0, rate = 1, silent = false, anchorTime = 0, anchorPosition = 0;
 let media = null, source = null, generation = 0, pairing = null, seekRequest = null, endHandled = false;
 let passage = 0, prevChapter = -1, prevLayers = '', previousPaint = -1, previousUI = -1, dirty = true;
@@ -19,6 +19,7 @@ const length = () => Math.min(score.duration, mediaDuration() ?? score.duration)
 
 function install(raw, compiled = compileScore(raw)) {
   rawScore = raw; score = compiled; draw = scoreView(el('cast'), score.seed);
+  pad?.reset();
   el('score-title').textContent = score.title;
   el('score-meta').textContent = `${score.cues.length} cues · ${score.chapters.length} passages · seed ${score.seed}`;
   el('editor').value = appliedJSON = JSON.stringify(raw, null, 2);
@@ -93,7 +94,7 @@ function paint(t, force = false) {
   position = Math.max(0, Math.min(length(), t));
   const frame = scoreFrame(score, position), m = frame.chapter;
   if (force || dirty || previousPaint !== position) {
-    draw(frame, el('view').value); previousPaint = position; dirty = false;
+    draw(pad ? pad.mix(frame) : frame, el('view').value); previousPaint = position; dirty = false;
   }
   const tenth = Math.floor(position * 10);
   if (!force && previousUI === tenth && prevChapter === m.index) return;
@@ -154,6 +155,7 @@ function seek(t, selectPassage = false) {
     if (source.kind === 'youtube') seekRequest = { time: t, deadline: performance.now() + 2000 };
     media.seek(t);
   } else setAnchor(t);
+  pad?.reset();
   paint(t, true);
 }
 function pause() {
@@ -177,7 +179,7 @@ function disconnect(announce = true) {
   generation++; media?.dispose(); media = source = pairing = seekRequest = null;
   silent = false; rate = 1; el('speed').value = '1';
   el('standby').hidden = false; el('source-name').textContent = 'Score only · reference disconnected';
-  setAnchor(t); syncControls(); paint(t, true);
+  setAnchor(t); pad?.reset(); syncControls(); paint(t, true);
   if (announce) notice('Reference disconnected. The score is paused at the same position.');
 }
 function acceptDuration() {
@@ -196,17 +198,18 @@ function acceptDuration() {
 }
 function attach(input, mode) {
   disconnect(false);
+  if (input.kind === 'youtube') pad?.dispose();
   const token = generation; source = input; pairing = { mode, at: position }; endHandled = false;
   el('standby').hidden = true; el('source-name').textContent = input.label;
   notice(input.kind === 'youtube' ? 'Loading the official YouTube player…' : 'Waiting for video metadata…');
   media = referencePlayer(el('media-host'), input, (state, detail) => {
     if (token !== generation) return;
     if (detail) notice(detail);
-    if (state === 'error') pairing = null;
+    if (state === 'error') { pairing = null; pad?.dispose(); }
     if (state === 'playing') endHandled = false;
     if (state !== 'error') acceptDuration();
     syncControls();
-  }, mode === 'keep' ? position : 0);
+  }, mode === 'keep' ? position : 0, () => pad?.reset());
   syncControls(); paint(position, true);
 }
 
@@ -265,6 +268,22 @@ function applyJSON(value, previewHere = false) {
 }
 function events() {
   presentation = connectPresentation(() => disconnect());
+  el('pad-invite').onclick = async () => {
+    const button = el('pad-invite'); button.disabled = true;
+    try {
+      pad ??= await (await import('../pad/host-desk.js')).openPadDesk({
+        sourceScore: original,
+        clock: () => {
+          const { time, beat, bpm } = scoreFrame(score, Math.min(length(), readTime()));
+          return { time, beat, bpm, playing: media ? media.state === 'playing' : silent, seed: score.seed };
+        }, invalidate: () => { dirty = true; },
+      });
+      if (source?.kind === 'youtube') throw new Error('Use Score only or a permitted native video for the remote pad.');
+      if (media && !media.ready) throw new Error('Wait for a ready native video or disconnect it to use the score clock.');
+      pad.invite();
+    } catch (error) { el('pad-status').textContent = `Not paired: ${message(error)}`; button.disabled = false; el('pad-broker').disabled = false; }
+  };
+  window.addEventListener('pagehide', () => pad?.dispose());
   const saveScore = () => download(rawScore, filename(score.title) + '.json');
   liveDesk = connectLiveDesk({
     scoreNow: () => score, frameNow: () => scoreFrame(score, Math.min(length(), readTime())),

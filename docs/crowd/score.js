@@ -134,15 +134,18 @@ function envelope(cue, t, offset = 0) {
   return ease((t - cue.start - offset) / (cue.fadeIn - offset)) * ease((cue.end - t - offset) / (cue.fadeOut - offset)) * cue.strength * settle;
 }
 
+export function sampleLayer(cue, beat, weight) {
+  const b = beat * cue.rate, group = cue.group;
+  return { cue, beat: b, weight, frame: group?.kind === 'motion' ? motionAt(group, b) : groupAt(group, b) };
+}
+
 export function scoreFrame(score, seconds) {
   const time = Math.max(0, Math.min(score.duration, number(seconds, 'play position')));
   const segment = atTime(score.tempo, time), beat = segmentBeat(segment, time), layers = [];
   for (const cue of score.cues) {
     if (cue.start > time) break;
     if (time >= cue.end || (cue.stop && time >= cue.stop.start + cue.stop.fade)) continue;
-    const b = beat * cue.rate, group = cue.group;
-    layers.push({ cue, beat: b, weight: envelope(cue, time),
-      frame: group?.kind === 'motion' ? motionAt(group, b) : groupAt(group, b) });
+    layers.push(sampleLayer(cue, beat, envelope(cue, time)));
   }
   return { time, beat, bpm: segment.bpm, chapter: atTime(score.chapters, time), layers,
     breath: tau * (time / score.duration) * Math.max(1, Math.round(score.duration / 4)) };
@@ -207,7 +210,8 @@ export function scoreRig(p, frame) {
     if ((c.section !== 'all' && c.section !== p.section) || (c.row !== undefined && c.row !== p.row) ||
         passRoll(p.waveSeed, c.id) / 0x100000000 >= c.share) continue;
     const lag = Math.min(c.fadeIn, c.fadeOut, 0.42) * (0.06 + 0.45 * p.delay);
-    const weight = envelope(c, frame.time, lag);
+    // A latched pad has a receiver-timed gate, not a start/end in the authored edit.
+    const weight = layer.lane === undefined ? envelope(c, frame.time, lag) : layer.weight;
     if (weight <= 0) continue;
     const sample = cueIntent(p, layer);
     if (!sample) continue;

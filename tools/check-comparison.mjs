@@ -291,9 +291,19 @@ async function checkOverlay(page, video) {
     await page.setViewportSize(viewport);
     await page.waitForFunction(() => {
       const rect = id => document.getElementById(id).getBoundingClientRect();
-      return rect('cast-layer').height >= 100 && ['cast-layer', 'room-fullscreen', 'beat-readout', 'play'].every(id => {
+      const screen = document.getElementById('source-screen'), video = screen.querySelector('video');
+      const fittedHeight = Math.min(screen.clientHeight, screen.clientWidth * video.videoHeight / video.videoWidth);
+      return Math.abs(rect('cast-layer').height - fittedHeight) < 1 && rect('cast-layer').height >= 100 &&
+        ['cast-layer', 'room-fullscreen', 'beat-readout', 'play'].every(id => {
         const r = rect(id); return r.top >= -1 && r.bottom <= innerHeight + 1;
       });
+    }).catch(async error => {
+      const bounds = await page.evaluate(() => Object.fromEntries(
+        ['performance', 'source-screen', 'cast-layer', 'room-fullscreen', 'beat-readout', 'play'].map(id => {
+          const el = document.getElementById(id), r = el.getBoundingClientRect();
+          return [id, { top: r.top, bottom: r.bottom, height: r.height, scroll: el.scrollTop }];
+        })));
+      throw new Error(`Controls or picture outside ${viewport.width}x${viewport.height}: ${JSON.stringify(bounds)}`, { cause: error });
     });
   }
   await video.evaluate(v => {

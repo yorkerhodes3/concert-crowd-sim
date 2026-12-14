@@ -15,6 +15,8 @@ The first two commands use only Node.js (22+). The last command uses locally ins
 
 The browser suite also exercises the comparison room with an original four-second silent moving-bar WebM in `test/fixtures/`. It is only an input for real metadata, seek, playback and EOF checks, not a rendered concert or a published asset. Provider failure tests don't contact YouTube; live provider behavior is qualified separately in the [score study](./score-study.md).
 
+For just the remote instrument, run `npm run test:pad`. It starts ephemeral loopback Pages and signaling servers and uses two independent Chrome contexts and a real WebRTC data channel; no STUN, TURN, third-party media or account is required. This check is also in the local/CI `npm run test:browser` suite. A browser run pointed at an external Pages URL does not pair it to a local broker. For real-device evidence follow the [Crowd Pad pilot backlog](./design/remote-player/backlog.md).
+
 Log each actual UTC work block once in [effort.csv](./effort.csv). Use a new row when the milestone changes, exclude inactive waits and don't count parallel tests twice. The budget comes from the approved plan, not from a new estimate in each pull request. Explain any excess and the corrective action in the backlog.
 
 ## GitHub Pages

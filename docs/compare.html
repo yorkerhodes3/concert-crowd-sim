@@ -62,6 +62,7 @@
         <label>Repeat <select id="repeat"><option value="full">Full concert</option><option value="passage">This passage</option><option value="off">Off</option></select></label>
         <label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label>
         <button type="button" class="hud-action" id="mute-reference" hidden>Mute reference</button>
+        <button type="button" class="hud-action" id="hud-pad-stop" hidden>Stop live pads</button>
         <button type="button" class="hud-action" id="mark-note" aria-controls="review">Mark note now</button>
         <button type="button" class="hud-action" id="tune-cue" aria-controls="tuner" aria-expanded="false">Tune cue</button>
       </div>
@@ -106,8 +107,18 @@
         <p class="helper">Jump to a landmark. Choose <strong>This passage</strong> to watch the handoff again.</p><div id="chapters" class="chapters"></div>
       </section>
     </div>
+    <details class="workbench" id="remote-pad"><summary>Crowd Pad <small>Play live from a touch screen</small></summary>
+      <p>Pair a producer to layer gestures over the local score or native video. No media leaves the receiver. The code finds the room; you authorize the phone by comparing six words.</p>
+      <label for="pad-broker">Trusted signaling service</label><input id="pad-broker" type="url" placeholder="HTTPS broker URL (optional on localhost)">
+      <div class="buttons"><button type="button" id="pad-invite">Pair a pad</button><button type="button" id="pad-arm" hidden>Words match · arm pad</button>
+        <button type="button" id="pad-stop" hidden>Stop remote pads</button><button type="button" id="pad-close" hidden>Cancel / disconnect</button></div>
+      <p><strong id="pad-code"></strong> <a id="pad-link" hidden target="_blank" rel="noopener noreferrer">Open touch producer</a></p>
+      <strong id="pad-words"></strong><p id="pad-status" role="status">Not paired. No broker is contacted until you choose Pair.</p><p id="pad-lanes"></p>
+      <a href="./method.html#crowd-pad">Pairing setup and receiver contract</a>
+    </details>
     <details class="workbench" id="sources"><summary>Reference source <small>YouTube, video URL or local file</small></summary>
       <p>Pair the current score with its exact edit, or start a neutral control reel sized to another video. Timing and gestures are not inferred from footage. Files aren't uploaded; direct media URLs aren't added to starter-score downloads.</p>
+      <p>Need local test footage? Start with the <a href="./method.html#native-references">three checked overlay references</a>.</p>
       <label for="pairing">When loading another video</label><select id="pairing"><option value="starter">Make a starter score for its duration</option><option value="keep">Keep this score (same edit / manual comparison)</option></select>
       <div class="fields"><div><label for="url">YouTube or direct HTTPS media URL</label><input type="url" id="url" placeholder="https://…"></div><button id="load-url" type="button">Load URL</button></div>
       <label for="file">Or choose a permitted local video (stays in this tab)</label><input id="file" type="file" accept="video/*,.webm,.mp4,.mov,.ogv">

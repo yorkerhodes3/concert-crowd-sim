@@ -16,6 +16,8 @@ Hours are base estimates for one sitting; the [plan](./PLAN.md#10-rough-effort-a
 
 ## Next - complete the approved v1
 
+The separately authorized [Crowd Pad backlog](./design/remote-player/backlog.md) owns the remote instrument. Its next gate is a physical-phone rehearsal, not another design approval. The [native-source study](./overlay-sources.md) supplies three legal-to-test alternatives while a permitted exact HERÓP file remains unavailable.
+
 | ID | Milestone / deliverable | Ref | Hours | Demonstrate or measure |
 | --- | --- | --- | ---: | --- |
 | T-006 | M2: Establish map identity and validation | FR-02 | 2 | Compare usage, edit, trim and rate. Reject overlapping, reversed or nonfinite intervals and nonpositive BPM; surface the reason. Missing or stale maps use only an authored fallback or idle. |
@@ -40,7 +42,6 @@ Extra prop variants and scenic presets can wait. A navigable small venue, stadiu
 | --- | --- | --- |
 | T-027 | **2D first:** persistent phone/cup occupancy and paired shoulder contact, then a human review of the exact edit's cue phase. | FR-07: an occupied hand stays on its prop through the 1:16 passage; a linked pair can lean without losing contact at 1:54. Record timestamped onset and exit observations. |
 | T-028 | **After the 2D study is accepted:** replay the same score and seed in a small 3D venue with authored rail, stage-side and wide camera positions. | FR-08: at identical media times, camera changes preserve responder IDs, pose phase and fades. Compare framing and occlusion separately from movement; stadium-scale work remains later. |
-| T-029 | Review the [touch producer and remote receiver concept](./design/remote-player/concept-idea.md), including the protocol and ranked receiver backlog, before building any networking. | New concept gate: prove one touch cue arriving at the receiver SDK over a joined session; do not make a network service or music-protocol adapter a dependency of the standalone player. |
 | T-032 | Remote receiver, rank 2: standalone browser/OBS overlay for a showcase that cannot change its code. | After the SDK pilot, pair a transparent browser source; demonstrate local stop and document how to establish timing when the underlying app exposes no clock. |
 | T-033 | Remote receiver, rank 3: opt-in iframe for a host that needs isolation. | Prototype only with a willing host: exchange playhead and cue messages with a named origin, preserve host click-through and work under its framing policy. |
 | T-034 | Remote receiver, rank 4: extension or native companion for managed kiosks or hardware. | Park unless a pilot requires OS-level overlay or device ports. Establish permissions, deployment cost and mobile coverage before implementing. |
@@ -67,6 +68,7 @@ The [concept](./concept-idea.md#reviewer-sign-off), [specification](./SPECIFICAT
 | T-024 | M3: Project the same stage-space poses from rear and raised floor views | FR-08 | [Browser checks](./tools/check-browser.mjs) switch cameras on a frozen gathering and recover the same pose. The [3D rig example](./README.md#using-the-eight-poses-in-a-3d-scene) uses metre-scale coordinates without the demo renderer. |
 | T-025 | M2: Reusable full-edit score and shared reference clock | FR-03, FR-06 | [Score tests](./test/score.test.mjs) exercise clip envelopes, tempo/phase changes, deterministic seeks and the full loop seam. [Comparison browser checks](./tools/check-comparison.mjs) exercise native files/URLs, passage loops, edits and recovery. No claim that a general beat sampler is implemented. |
 | T-026 | M3: Side-by-side 2D choreography and control audit | FR-07, FR-08 | [HERÓP study](./score-study.md) compares early, middle and late landmarks, records mixer corrections and separates reference observations from authored filler. |
+| T-029 | Signed Crowd Pad concept and the SDK-first pairing spike | Companion [specification](./design/remote-player/specification.md) | [Two-browser test](./tools/check-pad.mjs): a touch producer layers two pads on the existing cast over WebRTC; local approval, media clock and Stop remain on the host. Signaling is opt-in. |
 | T-030 | M2: Comparison monitor with a composited native-video foreground | FR-06, FR-08 | [Player checks](./tools/check-comparison.mjs) compare real output pixels, control opacity and stage visibility, preserve letterboxing and the original media/canvas, and leave YouTube unobstructed. |
 | T-031 | M2: Full-screen musical ticker, marked notes and live envelope controls | FR-02, FR-06 | [Player checks](./tools/check-comparison.mjs) verify playing and paused edits, pinned cue identity, conflict rejection, note time at capture, JSON round-trip and full-screen exit. |
 

@@ -7,8 +7,10 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node tools/preview.mjs",
+    "pad:broker": "node tools/pad-broker.mjs",
     "test": "node --test",
     "test:browser": "node tools/check-browser.mjs",
+    "test:pad": "node tools/check-pad.mjs",
     "effort": "node tools/effort.mjs"
   },
   "devDependencies": {

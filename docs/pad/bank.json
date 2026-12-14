@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "pads": [
+    { "id": "groove", "name": "Groove", "action": "groove", "source": 16 },
+    { "id": "left-claps", "name": "Left claps", "action": "overhead-clap", "source": 13, "settings": { "section": "left" } },
+    { "id": "sway", "name": "Hands up", "action": "hands-sway", "source": 5 },
+    { "id": "right-pump", "name": "Right fists", "action": "fist-pump", "source": 4, "settings": { "section": "right" } },
+    { "id": "jump", "name": "Jump", "action": "jump", "cue": { "start": 0, "end": 4, "action": "jump", "share": 0.62, "fadeIn": 0.25, "fadeOut": 0.4 } },
+    { "id": "wave", "name": "Return wave", "action": "wave", "cue": { "start": 0, "end": 8, "action": "wave", "options": { "beatsPerCrossing": 3 } } },
+    { "id": "chant", "name": "Section chant", "action": "chant", "cue": { "start": 0, "end": 4, "action": "chant", "options": { "from": "left" } } },
+    { "id": "quiet", "name": "Quiet rail", "action": "quiet", "source": 2 }
+  ]
+}

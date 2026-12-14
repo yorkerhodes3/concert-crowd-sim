@@ -1,0 +1,23 @@
+.pad-room { max-width: 46rem; padding-block: 1.5rem; }
+.pad-room h1 { margin-bottom: .45rem; }
+.pad-room form, #bank article { background: #fcfaf5; border: 1px solid var(--line); border-radius: .65rem; padding: .8rem; }
+.pad-room button, .pad-room select, #bank input, #pair-form input { min-height: 48px; }
+#pair-form input { max-width: 100%; padding: .5rem; font: inherit; }
+#broker { width: 100%; margin-bottom: .6rem; }
+#code { text-transform: uppercase; letter-spacing: .12em; }
+#status { margin: .75rem 0 .25rem; }
+#words { display: block; font-size: 1.14rem; }
+.pad-tools { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-block: .8rem; }
+.pad-tools label, .pad-room label { margin-bottom: 0; }
+.pad-clock { font: .9rem ui-monospace, monospace; }
+#bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-bottom: .8rem; }
+#bank article { padding: .5rem; }
+#bank button { width: 100%; min-height: 66px; text-align: left; }
+#bank button[aria-pressed="true"] { color: white; background: #423653; }
+#bank button span { display: block; font: 500 .78rem ui-monospace, monospace; }
+#bank label { display: flex; align-items: center; justify-content: space-between; gap: .3rem; letter-spacing: normal; }
+#bank input { width: 100%; min-width: 0; accent-color: var(--accent); margin: 0; }
+#bank output { min-width: 3.2em; text-align: right; }
+.armed #pair-form, .armed #words, .armed .pad-room h1 + p { display: none; }
+.armed .pad-room { padding-top: .75rem; }
+.armed .pad-room h1 { font-size: 2rem; }

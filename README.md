@@ -22,6 +22,8 @@ The transport stays available in full screen: time, fractional musical beat and 
 
 The official YouTube player stays unobstructed under its [embedded-player requirements](https://developers.google.com/youtube/terms/required-minimum-functionality#overlays-and-frames). It supports side-by-side comparison, including in full screen. Selecting procedural-only disconnects YouTube at the current position; use a permitted native video for compositing.
 
+For native overlay rehearsal, the [three-source study](./overlay-sources.md) gives tested download links, credits, timestamps and opacity settings. Start at **0:03.20** in the raised-hand shot with **Rear wide / Crowd only / 45%**. The silent portrait drummer clip tests framing; the stadium clip tests overlapping overhead claps. None is the HERÓP edit. No authorized native download for that edit was found.
+
 This is **not the full v1**. The comparison player follows real media time and supports authored tempo/phase intervals. Automatically sampling a permitted edit once and reviewing the detected beat map remain planned. Live sensing is outside the design. The 500-figure performance target and five-viewer readability review are acceptance targets, not published results.
 
 ## Run locally
@@ -35,6 +37,16 @@ npm start
 Open **http://127.0.0.1:4173/concert-crowd-sim/**. The demo needs no package install or build; the local server deliberately uses a Pages-style project prefix. Node is not required on the published site.
 
 For the concert study, open **http://127.0.0.1:4173/concert-crowd-sim/compare.html**. Start with **Load reference player → Play both**, or **Play score** offline. Browser/rights restrictions may prevent a given embed from playing. Use a permitted local file or open the original at the displayed time; the app never silently pretends that a failed player is synchronized.
+
+### Play from a second screen: Crowd Pad
+
+1. Leave `npm start` running. In another terminal run `npm run pad:broker`. Both bind to loopback by default. In the [local comparison room](http://127.0.0.1:4173/concert-crowd-sim/compare.html#remote-pad), use the silent score or a permitted native video. Choose **Crowd Pad → Pair a pad**. No public broker is selected for you.
+2. On the same computer, open the **touch producer** link in a second browser and choose **Join receiver**. Or enter the eight-character code on the [local pad](http://127.0.0.1:4173/concert-crowd-sim/pad.html). On both screens check that all six words match. Only then choose **Words match · arm pad** on the receiver.
+3. Start playback **on the receiver**. Tap **Groove**, then **Left claps**. Watch both layers on the same people; slide the clap gain, tap that pad again to release just it, or use **Stop pads**. The phone displays the receiver's acknowledged state, not a second song clock. A host seek/loop clears the lanes; a disconnected phone must join afresh.
+
+**On a physical phone:** `localhost` on the phone is **not** the laptop. Both roles need a reachable HTTPS site (Pages works for the static files) and the **same trusted HTTPS signaling URL**. Reverse-proxy the loopback broker with TLS and set `PAD_ORIGINS` to a comma-separated list of exact page origins, e.g. `https://yorkerhodes3.github.io` (no path or trailing slash). `PAD_PORT` defaults to 4174. Pages cannot run the broker. Signaling exchanges temporary connection descriptions, not performances; either endpoint/service can learn network addresses. The default has no STUN/TURN service: some Wi-Fi or NATs require operator-provided ICE servers. No venue network or public broker deployment is claimed.
+
+The [receiver SDK contract, bank format and integration example](./design/remote-player/specification.md#embedding-the-first-slice) describe how to wire another host. The [pilot backlog](./design/remote-player/backlog.md) separates verified browser behavior from physical-device, exact-edit and venue work.
 
 ## Embed in your showcase
 
@@ -130,7 +142,7 @@ function sampleCast(beat) {
 ## Method, evidence and status
 
 - [Approved concept](./concept-idea.md), [specification](./SPECIFICATION.md), [implementation plan](./PLAN.md) and [working backlog](./BACKLOG.md).
-- [Remote producer and receiver concept](./design/remote-player/concept-idea.md) (draft, not implemented): touch pads, join-code pairing, a lightweight receiver SDK, protocol comparisons and ranked alternatives.
+- [Approved Crowd Pad concept](./design/remote-player/concept-idea.md), [specification](./design/remote-player/specification.md) and [implementation backlog](./design/remote-player/backlog.md): touch producer, receiver-owned timing and eight JSON pads over an ordered WebRTC data channel. MIDI/Link and OBS are optional future adapters, not dependencies.
 - [Shot inventory](./scene-inventory.md) and [beat measurements](./beat-study.md): observations are separate from animation choices. Reference media are linked, not copied. The [research files](./research/) are not published as part of the site.
 - [Full-edit score study and format](./score-study.md). To drive a transparent host canvas, copy the crowd modules and a JSON score, call `compileScore(raw)` once, and create `draw = scoreView(canvas, score.seed)`. The host supplies `draw(scoreFrame(score, media.currentTime))` when rendering or seeking. Import the compiler/sampler from [score.js](./docs/crowd/score.js) and the renderer from [score-view.js](./docs/crowd/score-view.js). No comparison UI or third-party player is needed by the host.
 - `npm run effort` reports actual elapsed work by milestone and the project total. Any time beyond the original 50%-buffered allowance is reported separately. See the [time convention](./PLAN.md#10-rough-effort-and-schedule).
